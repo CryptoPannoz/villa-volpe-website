@@ -3930,3 +3930,22 @@ body:has(.booking-widget) .season-card:not(.season-card--hero) { display: none; 
 .post-content .faq-list { max-width: none; margin: 0; border-top: 1px solid var(--color-border); }
 .post-content .faq-item__question { min-height: 44px; gap: 1rem; color: var(--color-black); }
 .post-content .faq-item__answer-inner p { margin-bottom: 0; }
+
+/* ---------- Articoli: elenco delle fonti (05/12/2026, Alberto: «cita le fonti corrette») ----------
+   In fondo all'articolo, dopo le domande frequenti: chi lo dice (link) e cosa, con la data. Testo un po' più piccolo
+   del corpo, ma sopra i 14 px e con lo spazio fra una riga e l'altra per toccare i link col dito. */
+.post-content .post-sources {
+  margin: var(--space-sm) 0 var(--space-xs);
+  padding-left: 1.4rem;
+}
+.post-content .post-sources li {
+  font-size: .92rem;
+  line-height: 1.6;
+  margin-bottom: .6rem;
+  color: var(--color-text-light);
+}
+.post-content .post-sources a { font-weight: 600; }
+.post-content .post-sources__note {
+  font-size: .85rem;
+  color: var(--color-text-muted);
+}
