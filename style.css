@@ -3783,7 +3783,7 @@ body:has(.booking-widget) .season-card:not(.season-card--hero) { display: none; 
 
 /* ---------- Articoli: «In breve», mappa del percorso, ritratto (05/12/2026, articolo su Villa Crespi) ----------
    Alberto: «migliorare l'usabilità, così non va bene». In cima all'articolo i quattro fatti che servono (scheda
-   .post-facts), la mappa illustrata del percorso a piedi (.walk-map: acquerello fatto con Higgsfield sopra i dati
+   .post-facts), la mappa illustrata del percorso (.route-map, dal 05/12 sera in auto: «è una statale, non si va a piedi»; acquerello fatto con Higgsfield sopra i dati
    OpenStreetMap, percorso, segnaposti ed etichette disegnati sopra in SVG/HTML, quindi esatti e tradotti), il
    ritratto che su computer sta accanto al testo e le domande frequenti apribili (.faq-list, stessa logica di main.js). */
 .post-hero__credit {
@@ -3835,13 +3835,13 @@ body:has(.booking-widget) .season-card:not(.season-card--hero) { display: none; 
 }
 .post-content .post-facts__links a { display: inline-flex; align-items: center; min-height: 44px; }
 
-.post-content .walk-map { margin: var(--space-lg) auto; max-width: 560px; }
-.walk-map__frame { position: relative; aspect-ratio: 4 / 5; overflow: hidden; background: #efe9dc; }
-.post-content .walk-map__frame img { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; object-fit: cover; }
-.walk-map__svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.walk-map__casing { fill: none; stroke: #fff; stroke-width: 26; stroke-linecap: round; stroke-linejoin: round; opacity: .95; }
-.walk-map__route { fill: none; stroke: #B4432F; stroke-width: 12; stroke-linecap: round; stroke-linejoin: round; }
-.walk-map__label {
+.post-content .route-map { margin: var(--space-lg) auto; max-width: 560px; }
+.route-map__frame { position: relative; aspect-ratio: 4 / 5; overflow: hidden; background: #efe9dc; }
+.post-content .route-map__frame img { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; object-fit: cover; }
+.route-map__svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.route-map__casing { fill: none; stroke: #fff; stroke-width: 26; stroke-linecap: round; stroke-linejoin: round; opacity: .95; }
+.route-map__route { fill: none; stroke: #B4432F; stroke-width: 12; stroke-linecap: round; stroke-linejoin: round; }
+.route-map__label {
   position: absolute;
   transform: translateY(-50%);
   padding: .35rem .6rem;
@@ -3853,9 +3853,9 @@ body:has(.booking-widget) .season-card:not(.season-card--hero) { display: none; 
   color: var(--color-text);
   white-space: nowrap;
 }
-.walk-map__label strong { display: block; font-family: var(--font-display); font-size: .98rem; font-weight: 600; color: var(--color-black); }
-.walk-map__label--left { transform: translate(-100%, -50%); }
-.walk-map__badge {
+.route-map__label strong { display: block; font-family: var(--font-display); font-size: .98rem; font-weight: 600; color: var(--color-black); }
+.route-map__label--left { transform: translate(-100%, -50%); }
+.route-map__badge {
   position: absolute;
   top: 50%;
   left: 4%;
@@ -3871,8 +3871,8 @@ body:has(.booking-widget) .season-card:not(.season-card--hero) { display: none; 
   font-weight: 600;
   white-space: nowrap;
 }
-.walk-map__badge svg { flex: none; }
-.walk-map__lake {
+.route-map__badge svg { flex: none; }
+.route-map__lake {
   position: absolute;
   left: 9%;
   top: 64%;
@@ -3884,7 +3884,7 @@ body:has(.booking-widget) .season-card:not(.season-card--hero) { display: none; 
   transform: rotate(-14deg);
   pointer-events: none;
 }
-.walk-map__north {
+.route-map__north {
   position: absolute;
   top: 4%;
   right: 4%;
@@ -3899,23 +3899,23 @@ body:has(.booking-widget) .season-card:not(.season-card--hero) { display: none; 
   color: var(--color-black);
   box-shadow: 0 1px 6px rgba(0, 0, 0, .12);
 }
-.post-content .walk-map figcaption { text-align: left; font-size: .82rem; line-height: 1.5; margin-top: .6rem; }
-.post-content .walk-map figcaption a { color: inherit; }
-.walk-map__actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1rem; }
-.post-content .walk-map__actions .btn { flex: 1 1 12rem; justify-content: center; min-height: 48px; text-decoration: none; padding: .85rem 1.25rem; font-size: .78rem; }
-.post-content .walk-map__actions .btn--outline-dark {
+.post-content .route-map figcaption { text-align: left; font-size: .82rem; line-height: 1.5; margin-top: .6rem; }
+.post-content .route-map figcaption a { color: inherit; }
+.route-map__actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1rem; }
+.post-content .route-map__actions .btn { flex: 1 1 12rem; justify-content: center; min-height: 48px; text-decoration: none; padding: .85rem 1.25rem; font-size: .78rem; }
+.post-content .route-map__actions .btn--outline-dark {
   background: transparent;
   color: var(--color-black);
   border: 1px solid var(--color-black);
 }
-.post-content .walk-map__actions .btn--outline-dark:hover { background: var(--color-black); color: #fff; }
-.post-content .walk-map__actions .btn--accent { color: #fff; }
+.post-content .route-map__actions .btn--outline-dark:hover { background: var(--color-black); color: #fff; }
+.post-content .route-map__actions .btn--accent { color: #fff; }
 /* l'acquerello non si ingrandisce col sipario di main.js (il percorso sopra resterebbe fermo): si disegna il percorso */
-.post-content .walk-map.vv-pre img { transform: none; }
-.walk-map.vv-pre .walk-map__route,
-.walk-map.vv-pre .walk-map__casing { stroke-dasharray: 1; stroke-dashoffset: 1; }
-.walk-map.vv-pre.vv-in .walk-map__route,
-.walk-map.vv-pre.vv-in .walk-map__casing { stroke-dashoffset: 0; transition: stroke-dashoffset 1.5s var(--ease-out-expo) .35s; }
+.post-content .route-map.vv-pre img { transform: none; }
+.route-map.vv-pre .route-map__route,
+.route-map.vv-pre .route-map__casing { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.route-map.vv-pre.vv-in .route-map__route,
+.route-map.vv-pre.vv-in .route-map__casing { stroke-dashoffset: 0; transition: stroke-dashoffset 1.5s var(--ease-out-expo) .35s; }
 
 @media (min-width: 769px) {
   .post-content .post-photo--portrait { float: right; width: 300px; margin: .35rem 0 1.5rem 2rem; }
