@@ -8,14 +8,17 @@ generato, e gli articoli nuovi (anche quelli automatici di v5) ci entrano da sol
 
 Scrive in <cartella>:
   <pagina>.html.md   versione Markdown di ogni pagina della sitemap (convenzione llmstxt.org: indirizzo + «.md»)
+  agentllm.md        guida per gli agenti: tools/agentllm.template.md riempito con i dati letti dalle pagine
   llms.txt           indice del sito con i dati essenziali
   llms-full.txt      agentllm.md + tutte le pagine inglesi in un file solo
 e mette nel <head> delle pagine pubblicate il link alla loro versione Markdown.
 
-I dati sulla villa (regole, prezzi, come prenotare) stanno in agentllm.md, scritto a mano nella radice del repo.
+Orari, notti minime, ospiti, regole, cancellazione, accessibilita' e FAQ di agentllm.md si leggono dalle pagine inglesi e
+dal motore di prenotazione (site_values): basta correggere quelle. Nel modello, {{nome|valore}} ha dopo la barra la riserva
+usata, con un avviso nel log di Actions, se il dato non si trova piu'.
 Le pagine sono le stesse della sitemap: le esclusioni di build-sitemap.py valgono anche qui. Solo libreria standard.
 """
-import argparse, html, importlib.util, os, re, sys
+import argparse, datetime, html, importlib.util, json, os, re, sys
 from html.parser import HTMLParser
 from urllib.parse import urljoin
 
@@ -203,6 +206,92 @@ def demote(text):
     return re.sub(r"^(#{1,5}) ", r"#\1 ", text, flags=re.M)
 
 
+def site_values(docs):
+    """I dati per agentllm.md, letti da dove li legge anche chi visita il sito. Quello che non si trova resta fuori."""
+    def read(rel):
+        with open(os.path.join(ROOT, rel), encoding="utf-8") as f:
+            return f.read()
+    body = {d["key"]: d["body"] for d in docs if d["lang"] == "en"}
+    out = {"built": datetime.date.today().isoformat()}
+
+    def grab(name, fn):
+        try:
+            value = fn()
+        except (AttributeError, KeyError, IndexError, ValueError, StopIteration, OSError):
+            value = None
+        if value not in (None, ""):
+            out[name] = str(value).strip()
+
+    def rental():
+        for block in re.findall(r'<script type="application/ld\+json">(.*?)</script>', read("index.html"), re.S):
+            data = json.loads(block)
+            if data.get("@type") == "VacationRental":
+                return data
+        raise KeyError("VacationRental")
+
+    def address():
+        a = rental()["address"]
+        return f"{a['streetAddress']}, {a['postalCode']} {a['addressLocality']} (NO), Italy"
+
+    def winter():
+        reopen = datetime.date.fromisoformat(re.search(r"WINTER = \{ reopen: '([\d-]+)'", engine()).group(1))
+        if reopen <= datetime.date.today():
+            return "- Open: see the calendar on the booking page for free dates."
+        last = reopen - datetime.timedelta(days=1)
+        return f"- Closed for winter until {last.day} {last:%B %Y}; open again from {reopen.day} {reopen:%B %Y}."
+
+    def faq():
+        text = body["faqs.html"]
+        text = text[text.index("### "):]
+        text = re.split(r"^## ", text, flags=re.M)[0]
+        # via le etichette dei gruppi («House Rules»): righe corte senza punteggiatura finale
+        rows = [x for x in text.strip().split("\n\n") if x.startswith("#") or len(x) > 40 or x.endswith((".", "!", "?"))]
+        return "\n\n".join(rows)
+
+    def accessibility():
+        rows = re.search(r"^## Accessibility Details\n\n(.*?)^## ", body["accessibility.html"], re.S | re.M).group(1).strip().split("\n\n")
+        pairs = list(zip(rows[::2], rows[1::2]))  # titolo, testo; l'ultima riga spaiata e' l'etichetta della sezione dopo
+        if not pairs or any(len(t) > 60 or len(x) < 40 for t, x in pairs):
+            raise ValueError("struttura cambiata")
+        return "\n".join(f"- {t}: {x}" for t, x in pairs)
+
+    engine = lambda: read("booking-engine/calendar.js")
+    grab("min_nights", lambda: re.search(r"MIN_STAY = \{ nights: (\d+)", engine()).group(1))
+    grab("winter", winter)
+    grab("checkin", lambda: rental()["checkinTime"])
+    grab("checkout", lambda: rental()["checkoutTime"])
+    grab("guests", lambda: rental()["occupancy"]["maxValue"])
+    grab("bedrooms", lambda: rental()["numberOfBedrooms"])
+    grab("address", address)
+    grab("geo", lambda: "{latitude}, {longitude}".format(**rental()["geo"]))
+    grab("cin", lambda: rental()["identifier"]["value"])
+    grab("email", lambda: rental()["email"])
+    grab("size", lambda: re.search(r"(\d+) m²", body["discover.html"]).group(1))
+    grab("discount", lambda: re.search(r"(\d+)% discount", body["book.html"]).group(1))
+    grab("distances", lambda: re.search(r"located (\d+ km from [^.]+)\.", body["index.html"]).group(1))
+    grab("policies", lambda: re.search(r"^### Policies\n\n((?:- .+\n?)+)", body["book.html"], re.M).group(1))
+    grab("accessibility", accessibility)
+    grab("faq", faq)
+    # le FAQ ripetono gli orari a parole: se non coincidono con i dati della home, meglio saperlo
+    for name in ("checkin", "checkout"):
+        if name in out and out[name] not in out.get("faq", out[name]):
+            print(f"::warning::{name} {out[name]} (JSON-LD della home) non compare nelle FAQ: correggere una delle due pagine")
+    return out
+
+
+def fill(template, values):
+    missing = set()
+    def one(m):
+        name, _, spare = m.group(1).partition("|")
+        if name not in values:
+            missing.add(name)
+        return values.get(name, spare)
+    text = re.sub(r"\{\{(.+?)\}\}", one, template)
+    if missing:
+        print("::warning::agentllm.md: dati non trovati sulle pagine, uso la riserva del modello: " + ", ".join(sorted(missing)))
+    return text
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[1])
     ap.add_argument("--site", required=True, help="copia del sito da pubblicare (mai la radice del repo)")
@@ -244,7 +333,8 @@ def main():
         os.makedirs(os.path.dirname(out), exist_ok=True)
         open(out, "w", encoding="utf-8").write(d["text"])
 
-    agent = open(os.path.join(ROOT, "agentllm.md"), encoding="utf-8").read().strip()
+    template = open(os.path.join(ROOT, "tools", "agentllm.template.md"), encoding="utf-8").read()
+    agent = fill(template, site_values(docs)).strip()
     summary = re.search(r"<!-- llms:start -->(.*?)<!-- llms:end -->", agent, re.S).group(1).strip()
     agent = re.sub(r"<!-- llms:(start|end) -->\n?", "", agent)
     open(os.path.join(site, "agentllm.md"), "w", encoding="utf-8").write(agent + "\n")
