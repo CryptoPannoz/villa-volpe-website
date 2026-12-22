@@ -12,7 +12,7 @@
     "title": "How to Book",
     "direct": {
       "title": "Direct Booking — Save 15%",
-      "text": "For the best rates, book directly with us via this form or by emailing villavolpeorta@gmail.com. You'll enjoy a special 15% discount off the Airbnb price."
+      "text": "For the best rates, book directly with us via this form or by emailing booking@villa-volpe.com. You'll enjoy a special 15% discount off the Airbnb price."
     },
     "airbnb": {
       "title": "Via Airbnb",
@@ -50,7 +50,7 @@
     }
   ],
   "contact": {
-    "email": "villavolpeorta@gmail.com",
+    "email": "booking@villa-volpe.com",
     "phone": "+393478628738"
   }
 }

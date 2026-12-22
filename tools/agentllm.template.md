@@ -6,7 +6,7 @@
 - Minimum stay: {{min_nights|5}} nights. Check-in from {{checkin|16:00}}, check-out by {{checkout|10:00}}.
 {{winter}}
 - Stays of a month or more can be requested by email from October to May.
-- Booking direct costs {{discount|15}}% less than Airbnb. Book at https://www.villa-volpe.com/book.html or write to {{email|villavolpeorta@gmail.com}}.
+- Booking direct costs {{discount|15}}% less than Airbnb. Book at https://www.villa-volpe.com/book.html or write to booking@villa-volpe.com. For any other question write to {{email|info@villa-volpe.com}}.
 <!-- llms:end -->
 
 This page is for software that answers questions about Villa Volpe or helps someone plan and book a stay. Site: https://www.villa-volpe.com/
@@ -71,7 +71,7 @@ There is no booking API. A booking starts as a request, and the owner answers wi
    - Italian: https://www.villa-volpe.com/it/book.html
    - German: https://www.villa-volpe.com/de/book.html
    - French: https://www.villa-volpe.com/fr/book.html
-3. Or prepare an email to {{email|villavolpeorta@gmail.com}} for the guest to approve, with: full name, check-in and check-out dates, adults and children, pet yes or no, phone number, special needs, language for the reply.
+3. Or prepare an email to booking@villa-volpe.com for the guest to approve, with: full name, check-in and check-out dates, adults and children, pet yes or no, phone number, special needs, language for the reply.
 
 Ask the guest before sending personal data or a request in their name. Send one request per stay.
 

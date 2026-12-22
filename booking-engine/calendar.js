@@ -27,7 +27,7 @@ const BOOKING_CONFIG = {
   pricesApi: 'https://villa-volpe-v5.vercel.app/api/public',
   maxNightsToShow: 29,  // Gap > 29 notti non vengono mostrati nella lista
   maxGuests: 4,
-  email: 'villavolpeorta@gmail.com',
+  email: 'booking@villa-volpe.com',
   // Cloudflare Turnstile (anti-bot, vedi sotto): sitekey PUBBLICA del widget
   // "Villa Volpe prenotazioni" (account Cloudflare bebroggi@gmail.com, hostname
   // villa-volpe.com e www). Il secret sta solo su Vercel (TURNSTILE_SECRET_KEY di v5).

@@ -73,7 +73,7 @@
         <div>
           <div class="footer__title">${t.contact}</div>
           <ul class="footer__links">
-            <li><a href="mailto:villavolpeorta@gmail.com">villavolpeorta@gmail.com</a></li>
+            <li><a href="mailto:info@villa-volpe.com">info@villa-volpe.com</a></li>
             <li><a href="https://maps.app.goo.gl/Sn4s6anH8q2rQJvVA" target="_blank" rel="noopener">${t.address}</a></li>
           </ul>
         </div>
