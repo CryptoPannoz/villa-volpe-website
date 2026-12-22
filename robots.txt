@@ -1,3 +1,6 @@
+# Site guide for LLMs and agents: https://www.villa-volpe.com/llms.txt
+# Facts, rules and how to book: https://www.villa-volpe.com/agentllm.md
+
 User-agent: *
 Disallow: /email-signature.html
 

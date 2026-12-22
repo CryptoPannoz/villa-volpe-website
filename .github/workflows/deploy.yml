@@ -38,6 +38,12 @@ jobs:
           rsync -a --exclude='.git' --exclude='.github' --exclude='.DS_Store' --exclude='.gitignore' \
             --exclude='/CLAUDE.md' --exclude='/README.md' --exclude='/tools/' ./ "$RUNNER_TEMP/site/"
 
+      # Versione Markdown di ogni pagina, llms.txt, llms-full.txt e i link nel <head>. Lavora solo sulla copia.
+      # continue-on-error: se si rompe, il sito va online lo stesso (l'HTML e' l'ultima cosa che tocca).
+      - name: Prepara i file per LLM e agenti
+        continue-on-error: true
+        run: python3 tools/build-llm.py --site "$RUNNER_TEMP/site"
+
       - name: Setup Pages
         uses: actions/configure-pages@v5
 

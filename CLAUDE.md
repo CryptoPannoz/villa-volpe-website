@@ -8,6 +8,12 @@ Sito di villa-volpe.com.
 - **Sitemap: non si modifica a mano.** La genera `tools/build-sitemap.py`, che gira dentro `deploy.yml` a ogni push e prende `<lastmod>` dall'ultimo commit di ogni file. Include tutte le `.html` tranne gli stub `<meta http-equiv="refresh">`, le pagine `noindex` e la lista `EXCLUDE` nello script; gli hreflang li legge dal `<head>` della pagina stessa. In locale: `python3 tools/build-sitemap.py` (oppure `--check`, che esce 1 se e' da rigenerare). Il checkout in CI usa `fetch-depth: 0` perche' altrimenti `git log` vedrebbe un solo commit.
   - Per rilanciare a Google **non esiste piu' il ping**: `google.com/ping?sitemap=` risponde 404 dal 2023-24, e l'Indexing API e' riservata a `JobPosting`/`BroadcastEvent`. L'unica leva vera e' il `lastmod` corretto; la sitemap e' dichiarata in `robots.txt` e registrata in Search Console.
 - **IndexNow:** `tools/indexnow.py`, lanciato da `deploy.yml` dopo il deploy, notifica le pagine cambiate a Bing/Yandex/Naver/Seznam/Yep (**Google non aderisce**). Manda solo URL presenti in `sitemap.xml`, quindi le esclusioni valgono in automatico. La chiave e' il file `<chiave>.txt` nella root: **non e' un segreto**, il protocollo pretende che sia pubblico — non spostarlo e non rinominarlo o le notifiche tornano 403.
+- **LLM e agenti** (22/12/2026, voluto da Alberto): `agentllm.md` nella radice è la guida per gli agenti, **scritta a mano**:
+  fatti, regole, prezzi, chiusura invernale, come prenotare. Quando cambia una regola (notti minime, orari, cane, acconto,
+  chiusura) va aggiornata insieme a `book.html` e `faqs.html`. Il pezzo fra `llms:start` e `llms:end` finisce anche in `llms.txt`.
+  Tutto il resto lo genera `tools/build-llm.py` dentro `deploy.yml`, sulla copia da pubblicare e mai nel repo: `llms.txt`,
+  `llms-full.txt` (inglese), una versione Markdown di ogni pagina della sitemap (`<pagina>.html.md`) e i link nel `<head>`.
+  Prova in locale: copiare il sito in una cartella e lanciare `python3 tools/build-llm.py --site <cartella>`.
 - **Search Console:** `tools/gsc-submit-sitemap.py` reinvia la sitemap a ogni push (e su avvio manuale). Attivo dal 31/07/2026.
   - Proprieta': **Dominio** (`sc-domain:villa-volpe.com`), non prefisso URL — lo script la rileva da solo con `sites.list`, non c'e' niente da configurare.
   - Account di servizio `gsc-sitemap-submit@villa-volpe-seo.iam.gserviceaccount.com` (progetto GCP `villa-volpe-seo`), aggiunto come **Proprietario** in Search Console: con "Completo" l'API risponde 403.
