@@ -190,9 +190,13 @@
   // ── Category tabs ───────────────────────────────────────────────
   var tabs = Array.prototype.slice.call(section.querySelectorAll('.ttd-tab'));
   tabs.forEach(function (t) {
+    t.setAttribute('aria-pressed', String(t.classList.contains('is-active')));
     t.addEventListener('click', function () {
       var f = t.getAttribute('data-dfilter');
-      tabs.forEach(function (x) { x.classList.toggle('is-active', x === t); });
+      tabs.forEach(function (x) {
+        x.classList.toggle('is-active', x === t);
+        x.setAttribute('aria-pressed', String(x === t));
+      });
       cards.forEach(function (c) {
         c.off = f !== 'all' && c.cat !== f;
         c.btn.classList.toggle('is-off', c.off);

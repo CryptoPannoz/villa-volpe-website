@@ -1404,11 +1404,14 @@ p {
 .faq-item__answer {
   max-height: 0;
   overflow: hidden;
-  transition: max-height var(--duration) var(--ease);
+  visibility: hidden;   /* chiusa: i link dentro non si raggiungono col Tab */
+  transition: max-height var(--duration) var(--ease), visibility 0s var(--duration);
 }
 
 .faq-item--open .faq-item__answer {
-  max-height: 500px;
+  max-height: 900px;
+  visibility: visible;
+  transition: max-height var(--duration) var(--ease), visibility 0s;
 }
 
 .faq-item__answer-inner {
@@ -2587,7 +2590,8 @@ html:has(.nav:not(.nav--hidden)) .ttd-filters { top: calc(var(--promo-h) + var(-
 .ttd-card:hover .ttd-card__img--card { transform: rotate(0) scale(1.03); }
 
 /* ---------- Things to do hero: one line, and the real cards peeking out of the drawer ---------- */
-.page-header--cinema.ttd-hero { min-height: min(92vh, 820px); justify-content: flex-end; padding-bottom: clamp(150px, 14vw, 200px); }
+/* clip, non hidden: col Tab sui biglietti il browser faceva scorrere la testata dentro se stessa */
+.page-header--cinema.ttd-hero { overflow: clip; min-height: min(92vh, 820px); justify-content: flex-end; padding-bottom: clamp(150px, 14vw, 200px); }
 .ttd-hero__kicker {
   margin: 0 0 1.1rem;
   font: 600 0.78rem/1.4 'Inter', sans-serif;
@@ -3343,6 +3347,22 @@ html.no-io .vv-cinema .label { opacity: 1; transform: none; }
   font-size: .85rem;
   padding: 0 var(--space-md);
 }
+
+.vv-viewer__close {
+  position: absolute;
+  top: max(.75rem, env(safe-area-inset-top));
+  right: .75rem;
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(14, 18, 22, .6);
+  color: #fff;
+  cursor: pointer;
+}
+.vv-viewer__close:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
 
 /* ---------- Galleria della home a "bento" ---------- */
 .gallery--bento {

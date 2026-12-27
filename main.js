@@ -55,8 +55,14 @@
     const openLabel = navToggle.getAttribute('aria-label');
     const closeLabel = mobileClose ? mobileClose.getAttribute('aria-label') : openLabel;
 
+    // A menu aperto la pagina coperta non riceve tocchi, Tab ne' lettore di schermo
+    function setPageInert(on) {
+      document.querySelectorAll('#main, #site-footer, .season-card').forEach(function (el) { el.inert = on; });
+    }
+
     function openMobileMenu() {
       mobileMenu.classList.add('mobile-menu--open');
+      setPageInert(true);
       mobileMenu.setAttribute('aria-hidden', 'false');
       navToggle.setAttribute('aria-expanded', 'true');
       navToggle.setAttribute('aria-label', closeLabel);
@@ -65,6 +71,7 @@
 
     function closeMobileMenu() {
       mobileMenu.classList.remove('mobile-menu--open');
+      setPageInert(false);
       mobileMenu.setAttribute('aria-hidden', 'true');
       navToggle.setAttribute('aria-expanded', 'false');
       navToggle.setAttribute('aria-label', openLabel);
@@ -174,49 +181,37 @@
   // ---------- Animated counters (stats) ----------
   function animateCounters() {
     const stats = document.querySelectorAll('.stat__number');
-    if (!stats.length) return;
+    if (!stats.length || reduceMotion || !hasIO) return;
 
     const observer = new IntersectionObserver(
       function (entries) {
         entries.forEach(function (entry) {
           if (entry.isIntersecting) {
             const el = entry.target;
+            // Il numero e' gia' scritto nella lingua della pagina (1,748 · 1.748 · 1 748 · 4,92): si conta fino li' con
+            // gli stessi separatori e alla fine si rimette il testo di partenza. Prima «4,92» diventava «492».
             const text = el.textContent.trim();
-            const hasPlus = text.includes('+');
-            const hasComma = text.includes(',');
-            const cleanNum = text.replace(/[^0-9.]/g, '');
-            const target = parseFloat(cleanNum);
-            const isDecimal = cleanNum.includes('.');
+            const parts = text.match(/^(\d{1,3}(?:[.,\s]\d{3})+|\d+)(?:([.,])(\d{1,2}))?(\D*)$/);
+            observer.unobserve(el);
+            if (!parts) return;
+            const thousands = (parts[1].match(/\D/) || [''])[0];
+            const decimals = (parts[3] || '').length;
+            const target = parseFloat(parts[1].replace(/\D/g, '') + '.' + (parts[3] || '0'));
             const duration = 2000;
             const startTime = performance.now();
 
             function update(currentTime) {
-              const elapsed = currentTime - startTime;
-              const progress = Math.min(elapsed / duration, 1);
+              const progress = Math.min((currentTime - startTime) / duration, 1);
+              if (progress >= 1) { el.textContent = text; return; }
               // Ease out cubic
-              const eased = 1 - Math.pow(1 - progress, 3);
-              const current = target * eased;
-
-              let display;
-              if (isDecimal) {
-                display = current.toFixed(2);
-              } else {
-                display = Math.floor(current).toString();
-                if (hasComma) {
-                  display = display.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-                }
-              }
-              if (hasPlus) display += '+';
-
-              el.textContent = display;
-
-              if (progress < 1) {
-                requestAnimationFrame(update);
-              }
+              const eased = 1 - Math.pow(1 - Math.max(progress, 0), 3);
+              const now = (decimals ? target * eased : Math.floor(target * eased)).toFixed(decimals).split('.');
+              el.textContent = now[0].replace(/\B(?=(\d{3})+(?!\d))/g, thousands)
+                + (decimals ? parts[2] + now[1] : '') + parts[4];
+              requestAnimationFrame(update);
             }
 
             requestAnimationFrame(update);
-            observer.unobserve(el);
           }
         });
       },
@@ -398,6 +393,8 @@
   function initPhotoViewer() {
     const photos = document.querySelectorAll('.post-photo img');
     if (!photos.length) return;
+    const lang = (document.documentElement.lang || 'en').slice(0, 2);
+    const closeText = { it: 'Chiudi', de: 'Schließen', fr: 'Fermer', nl: 'Sluiten' }[lang] || 'Close';
     let viewer = null;
     let opener = null;
     function close() {
@@ -414,7 +411,6 @@
       viewer.setAttribute('role', 'dialog');
       viewer.setAttribute('aria-modal', 'true');
       viewer.setAttribute('aria-label', img.alt || '');
-      viewer.tabIndex = -1;
       const big = document.createElement('img');
       big.src = img.dataset.full || img.currentSrc || img.src;
       big.alt = img.alt || '';
@@ -427,13 +423,23 @@
         c.textContent = cap.textContent;
         viewer.appendChild(c);
       }
+      const x = document.createElement('button');
+      x.type = 'button';
+      x.className = 'vv-viewer__close';
+      x.setAttribute('aria-label', closeText);
+      x.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>';
+      viewer.appendChild(x);
       viewer.addEventListener('click', close);
+      // un solo comando nel visore: il Tab ci resta sopra invece di finire sulla pagina dietro
+      viewer.addEventListener('keydown', function (e) { if (e.key === 'Tab') { e.preventDefault(); x.focus(); } });
       document.body.appendChild(viewer);
       document.body.style.overflow = 'hidden';
-      viewer.focus();
+      x.focus({ preventScroll: true });
     }
     photos.forEach(function (img) {
       img.tabIndex = 0;
+      img.setAttribute('role', 'button');
+      img.setAttribute('aria-haspopup', 'dialog');
       img.addEventListener('click', function () { open(img); });
       img.addEventListener('keydown', function (e) {
         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(img); }

@@ -170,6 +170,7 @@ function addWinterClosure() {
 // ── I18N (booking widget) ───────────────────────────────────
 var BOOKING_LANG = (document.documentElement.lang || 'en').slice(0, 2).toLowerCase();
 if (['en', 'fr', 'de', 'it'].indexOf(BOOKING_LANG) === -1) BOOKING_LANG = 'en';
+var WEEK_START = BOOKING_LANG === 'en' ? 0 : 1;   // in Italia, Germania e Francia la settimana parte dal lunedi'
 var BOOKING_LOCALE = { en: 'en-US', fr: 'fr-FR', de: 'de-DE', it: 'it-IT' }[BOOKING_LANG];
 
 var I18N = {
@@ -201,6 +202,7 @@ var I18N = {
     ariaCheckin: 'selected as check-in',
     ariaCheckout: 'selected as check-out',
     ariaCheckoutOnly: 'available as check-out only',
+    ariaInRange: 'part of the selected stay',
     checkoutOnly: function(d) { return d + ': check-out only'; },
     ariaGapSelect: function(from, to) { return 'Select availability from ' + from + ' to ' + to; },
     promoTag: 'Offer',
@@ -242,7 +244,7 @@ var I18N = {
     connError: 'Erreur de connexion. Veuillez actualiser la page.',
     sending: 'Envoi en cours...',
     sendError: function(email) { return 'Erreur lors de l’envoi de la demande. Merci de nous contacter à ' + email; },
-    minStay: function(min, sel) { return 'Séjour minimum : ' + min + ' nuits. Vous avez sélectionné ' + sel + '.'; },
+    minStay: function(min, sel) { return 'Séjour minimum : ' + min + ' nuits. Vous en avez sélectionné ' + sel + '.'; },
     nightsAvailable: function(n) { return n + ' nuits disponibles'; },
     nights: function(n) { return n + ' nuit' + (n > 1 ? 's' : ''); },
     guests: function(a, c) {
@@ -257,6 +259,7 @@ var I18N = {
     ariaCheckin: 'sélectionné comme arrivée',
     ariaCheckout: 'sélectionné comme départ',
     ariaCheckoutOnly: 'disponible uniquement comme départ',
+    ariaInRange: 'compris dans le séjour choisi',
     checkoutOnly: function(d) { return d + ' : départ uniquement'; },
     ariaGapSelect: function(from, to) { return 'Sélectionner la disponibilité du ' + from + ' au ' + to; },
     promoTag: 'Offre',
@@ -313,6 +316,7 @@ var I18N = {
     ariaCheckin: 'als Anreise ausgewählt',
     ariaCheckout: 'als Abreise ausgewählt',
     ariaCheckoutOnly: 'nur als Abreise verfügbar',
+    ariaInRange: 'im gewählten Aufenthalt',
     checkoutOnly: function(d) { return d + ': nur Abreise'; },
     ariaGapSelect: function(from, to) { return 'Verfügbarkeit vom ' + from + ' bis ' + to + ' auswählen'; },
     promoTag: 'Angebot',
@@ -369,6 +373,7 @@ var I18N = {
     ariaCheckin: 'selezionato come check-in',
     ariaCheckout: 'selezionato come check-out',
     ariaCheckoutOnly: 'disponibile solo come check-out',
+    ariaInRange: 'nel soggiorno scelto',
     checkoutOnly: function(d) { return d + ': solo check-out'; },
     ariaGapSelect: function(from, to) { return 'Seleziona la disponibilit\u00e0 dal ' + from + ' al ' + to; },
     promoTag: 'Offerta',
@@ -447,7 +452,7 @@ document.addEventListener('DOMContentLoaded', function() {
 // com'era: niente prezzi, nessun errore per l'ospite.
 
 function priceText(eur) {
-  return new Intl.NumberFormat(BOOKING_LOCALE, { style: 'currency', currency: 'EUR', maximumFractionDigits: eur % 1 ? 2 : 0 }).format(eur);
+  return new Intl.NumberFormat(BOOKING_LOCALE, { style: 'currency', currency: 'EUR', maximumFractionDigits: eur % 1 ? 2 : 0, useGrouping: 'always' }).format(eur);
 }
 
 function loadPrices() {
@@ -716,8 +721,7 @@ function calculateAvailableGaps() {
   var today = new Date();
   today.setHours(0, 0, 0, 0);
 
-  var endDate = new Date(today);
-  endDate.setMonth(endDate.getMonth() + 12);
+  var endDate = bookingHorizon();
 
   state.availableGaps = [];
   var gapStart = null;
@@ -862,6 +866,7 @@ function renderAvailableGapsList() {
       state.currentMonth = new Date(startDate.getFullYear(), startDate.getMonth(), 1);
       state.checkInDate = startDate;
       state.checkOutDate = endDate;
+      hideDateError();
       updateDateDisplay();
       renderCalendar();
     });
@@ -880,15 +885,17 @@ function renderCalendar() {
   var year = state.currentMonth.getFullYear();
   var month = state.currentMonth.getMonth();
 
-  monthDisplay.textContent = state.currentMonth.toLocaleDateString(BOOKING_LOCALE, {
-    month: 'long',
-    year: 'numeric'
-  });
+  // #current-month e' aria-live: si riscrive solo se il mese cambia, o si ripeterebbe a ogni giorno scelto
+  var monthText = state.currentMonth.toLocaleDateString(BOOKING_LOCALE, { month: 'long', year: 'numeric' });
+  if (monthDisplay.textContent !== monthText) monthDisplay.textContent = monthText;
+  updateMonthButtons();
 
+  // La griglia si ricostruisce a ogni scelta: chi usa la tastiera deve ritrovarsi sullo stesso giorno
+  var focusedDate = grid.contains(document.activeElement) ? document.activeElement.dataset.date : null;
   grid.innerHTML = '';
 
   // Day headers
-  var dayHeaders = T.dayHeaders;
+  var dayHeaders = T.dayHeaders.slice(WEEK_START).concat(T.dayHeaders.slice(0, WEEK_START));
   dayHeaders.forEach(function(day) {
     var header = document.createElement('div');
     header.className = 'calendar-day header';
@@ -896,7 +903,7 @@ function renderCalendar() {
     grid.appendChild(header);
   });
 
-  var firstDay = new Date(year, month, 1).getDay();
+  var firstDay = (new Date(year, month, 1).getDay() - WEEK_START + 7) % 7;
   var daysInMonth = new Date(year, month + 1, 0).getDate();
 
   // Empty cells before month starts
@@ -922,6 +929,9 @@ function renderCalendar() {
 
     var isPast = date < today;
     var isBlocked = isDateBlocked(date);
+    // Libero davvero solo a calendario letto e dentro un periodo di almeno il soggiorno minimo: se Google non
+    // risponde, o il buco e' di 2-3 notti, il giorno resta spento (prima si sceglieva e falliva dopo).
+    var isClosed = !(state.calendarLoaded && isInAvailableGap(date));
 
     if (canOnlyCheckOut(date)) {
       // Giorno di arrivo di un altro ospite: la notte e' presa, ma la mattina si puo' partire
@@ -931,10 +941,10 @@ function renderCalendar() {
       dayCell.addEventListener('click', (function(d) {
         return function() { selectDate(d); };
       })(new Date(date)));
-    } else if (isPast || isBlocked) {
+    } else if (isPast || isBlocked || isClosed) {
       // gia' scelto come partenza: resta spento (non puo' diventare un arrivo) ma non barrato
       var isChosenCheckout = state.checkOutDate && date.toDateString() === state.checkOutDate.toDateString();
-      if (!isChosenCheckout) dayCell.classList.add('blocked');
+      if (!isChosenCheckout) dayCell.classList.add(isPast || isDateBooked(date) ? 'blocked' : 'closed');
       dayCell.disabled = true;
       dayCell.setAttribute('aria-label', formatDateDisplay(date) + ' ' + T.ariaUnavailable);
     } else {
@@ -949,10 +959,7 @@ function renderCalendar() {
         dayCell.setAttribute('aria-label', formatDateDisplay(date) + ' ' + T.ariaAvailable + ', ' + T.perNight(priceText(nightPrice)));
       }
 
-      // Evidenzia se il giorno fa parte di un gap valido (≥ soggiorno minimo)
-      if (state.calendarLoaded && isInAvailableGap(date)) {
-        dayCell.classList.add('in-gap');
-      }
+      dayCell.classList.add('in-gap');
 
       dayCell.addEventListener('click', (function(d) {
         return function() { selectDate(d); };
@@ -979,10 +986,18 @@ function renderCalendar() {
     if (state.checkInDate && state.checkOutDate) {
       if (date > state.checkInDate && date < state.checkOutDate) {
         dayCell.classList.add('in-range');
+        dayCell.setAttribute('aria-label', formatDateDisplay(date) + ' ' + T.ariaInRange);
       }
     }
 
     grid.appendChild(dayCell);
+  }
+
+  if (focusedDate) {
+    var focusTarget = grid.querySelector('[data-date="' + focusedDate + '"]');
+    // una partenza «solo check-out» si spegne appena scelta: il focus passa al pulsante per continuare
+    if (!focusTarget || focusTarget.disabled) focusTarget = document.getElementById('continue-to-guests');
+    if (focusTarget && !focusTarget.disabled) focusTarget.focus({ preventScroll: true });
   }
 
   // Scelto l'arrivo, il suggerimento dice quale giorno vale solo come partenza
@@ -999,13 +1014,31 @@ function renderCalendar() {
 }
 
 
+/** Avanti e indietro solo fra il mese di oggi e l'ultimo che si puo' vendere. */
+function updateMonthButtons() {
+  var prev = document.getElementById('prev-month');
+  var next = document.getElementById('next-month');
+  function index(d) { return d.getFullYear() * 12 + d.getMonth(); }
+  var hadFocus = document.activeElement;
+  prev.disabled = index(state.currentMonth) <= index(new Date());
+  next.disabled = index(state.currentMonth) >= index(bookingHorizon());
+  if (hadFocus === prev && prev.disabled) next.focus({ preventScroll: true });
+  if (hadFocus === next && next.disabled) prev.focus({ preventScroll: true });
+}
+
+function changeMonth(step) {
+  // sempre dal primo del mese: dal 31 gennaio, setMonth(+1) saltava a marzo
+  state.currentMonth = new Date(state.currentMonth.getFullYear(), state.currentMonth.getMonth() + step, 1);
+  renderCalendar();
+}
+
+
 // ═══════════════════════════════════════════════════════════
 // DATE SELECTION
 // ═══════════════════════════════════════════════════════════
 
 function selectDate(date) {
-  var errorEl = document.getElementById('date-error');
-  if (errorEl) errorEl.style.display = 'none';
+  hideDateError();
 
   if (!state.checkInDate || (state.checkInDate && state.checkOutDate)) {
     // Primo click o reset: setta check-in
@@ -1051,8 +1084,13 @@ function showDateError(message) {
   if (errorEl) {
     errorEl.textContent = message;
     errorEl.style.display = 'flex';
-    setTimeout(function() { errorEl.style.display = 'none'; }, 5000);
   }
+}
+
+// Niente timer: spariva dopo 5 secondi, a volte prima che si riuscisse a leggerlo. Si toglie alla scelta successiva.
+function hideDateError() {
+  var errorEl = document.getElementById('date-error');
+  if (errorEl) errorEl.style.display = 'none';
 }
 
 function updateDateDisplay() {
@@ -1099,7 +1137,7 @@ function updateDateDisplay() {
 function loadBlockedDates() {
   var timeMin = new Date().toISOString();
   var timeMax = new Date();
-  timeMax.setMonth(timeMax.getMonth() + 12);
+  timeMax.setMonth(timeMax.getMonth() + 12);   // lo stesso limite di bookingHorizon()
 
   var url = 'https://www.googleapis.com/calendar/v3/calendars/'
     + encodeURIComponent(BOOKING_CONFIG.calendarId)
@@ -1116,7 +1154,7 @@ function loadBlockedDates() {
   fetch(url)
     .then(function(response) { return response.json(); })
     .then(function(data) {
-      if (data.error) {
+      if (data.error || !data.items) {
         console.error('Calendar API Error:', data.error);
         showCalendarError(T.loadError);
         return;
@@ -1277,14 +1315,15 @@ function sendBookingRequest() {
         });
       }
       document.getElementById('confirmation-email').textContent = state.guestData.email;
+      restoreButton();   // per «Fai un'altra prenotazione»: restava «Invio in corso...»
       goToStep('confirmation');
     });
   })
   .catch(function(error) {
     resetTurnstile();
     console.error('Error:', error);
-    alert(T.sendError(BOOKING_CONFIG.email));
     restoreButton();
+    showBookingNotice('policy', T.sendError(bookingMailLink()));
   });
 }
 
@@ -1296,13 +1335,11 @@ function sendBookingRequest() {
 function setupEventListeners() {
   // Calendar navigation
   document.getElementById('prev-month').addEventListener('click', function() {
-    state.currentMonth.setMonth(state.currentMonth.getMonth() - 1);
-    renderCalendar();
+    changeMonth(-1);
   });
 
   document.getElementById('next-month').addEventListener('click', function() {
-    state.currentMonth.setMonth(state.currentMonth.getMonth() + 1);
-    renderCalendar();
+    changeMonth(1);
   });
 
   // Step 1 → Step 2: Continue to guests
@@ -1328,7 +1365,12 @@ function setupEventListeners() {
   document.getElementById('continue-to-policy').addEventListener('click', function() {
     var guestForm = document.getElementById('guest-form');
     if (!guestForm.checkValidity()) { guestForm.reportValidity(); return; }
-    if (!validateGuestCount()) return;
+    if (!validateGuestCount()) {
+      // sul telefono l'avviso era fuori schermo e il pulsante sembrava non fare nulla
+      adultsSelect.focus({ preventScroll: true });
+      warningDiv.scrollIntoView({ block: 'center' });
+      return;
+    }
 
     state.guestData = {
       name: document.getElementById('guest-name').value,
@@ -1375,10 +1417,19 @@ function goToStep(stepName) {
     if (idx === currentIndex) el.classList.add('active');
   });
 
-  // Scroll to widget top
+  // Il focus va sul titolo del passo (altrimenti restava sul pulsante sparito) e la pagina torna in cima al modulo.
+  // Lo scorrimento parte al fotogramma dopo: su iPhone, chiesto insieme al cambio di altezza, non si muoveva.
+  var heading = document.querySelector('#step-' + stepName + ' h2');
+  if (heading) {
+    heading.tabIndex = -1;
+    heading.focus({ preventScroll: true });
+  }
   var widget = document.querySelector('.booking-widget');
   if (widget) {
-    widget.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    requestAnimationFrame(function() {
+      widget.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
+    });
   }
 }
 
@@ -1457,7 +1508,9 @@ function resetWidget() {
   state.guestData = { name: '', email: '', phone: '', adults: 2, children: 0, pets: 'no', requests: '' };
   document.getElementById('guest-form').reset();
   document.getElementById('accept-policy').checked = false;
-  document.getElementById('date-error').style.display = 'none';
+  document.getElementById('send-request').disabled = true;
+  document.getElementById('guest-limit-warning').style.display = 'none';
+  hideDateError();
   updateDateDisplay();
   goToStep('calendar');
   renderCalendar();
@@ -1500,8 +1553,21 @@ function calculateNights(checkIn, checkOut) {
   return Math.round(Math.abs(checkOut - checkIn) / (1000 * 60 * 60 * 24));
 }
 
-function isDateBlocked(date) {
+/** Fin dove si leggono le date occupate: 12 mesi da oggi. Dopo non si sa se una notte e' libera, quindi non si vende. */
+function bookingHorizon() {
+  var d = new Date();
+  d.setHours(0, 0, 0, 0);
+  d.setMonth(d.getMonth() + 12);
+  return d;
+}
+
+function isDateBooked(date) {
   return state.blockedDates.indexOf(formatLocalISO(date)) >= 0;
+}
+
+/** Notte che non si puo' vendere: occupata, oppure oltre il limite letto dal calendario. */
+function isDateBlocked(date) {
+  return isDateBooked(date) || date >= bookingHorizon();
 }
 
 /**

@@ -37,7 +37,7 @@
   <link rel="preload" as="font" type="font/woff2" href="/fonts/inter-latin-var.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="/fonts/playfair-latin-var.woff2" crossorigin>
   <link rel="stylesheet" href="style.css?v=20261105ux">
-  <link rel="stylesheet" href="booking-engine/styles.css?v=20261227co">
+  <link rel="stylesheet" href="booking-engine/styles.css?v=20261227ux">
   <style>
     /* ── Layout: single column, centrato ── */
     .booking-layout {
@@ -323,7 +323,7 @@
                 <button class="nav-btn" id="prev-month" aria-label="Previous month">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
                 </button>
-                <h3 id="current-month"></h3>
+                <h3 id="current-month" aria-live="polite"></h3>
                 <button class="nav-btn" id="next-month" aria-label="Next month">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
                 </button>
@@ -342,7 +342,7 @@
 
             <p class="selection-hint" id="selection-hint" aria-live="polite">Select your check-in date</p>
             <p class="booking-reassurance">This is a request only. You will receive the final quote before any payment is due.</p>
-            <div class="date-error" id="date-error"></div>
+            <div class="date-error" id="date-error" role="alert"></div>
 
             <div class="selected-dates">
               <div class="date-box">
@@ -406,7 +406,7 @@
                   </select>
                 </div>
               </div>
-              <div class="warning-message" id="guest-limit-warning">
+              <div class="warning-message" id="guest-limit-warning" role="alert">
                 <span>Maximum 4 guests total (adults + children)</span>
               </div>
               <div class="form-group">
@@ -559,7 +559,7 @@
   <script src="footer.js?v=20261222"></script>
 
   <script src="main.js?v=20261105ux"></script>
-  <script src="booking-engine/calendar.js"></script>
+  <script src="booking-engine/calendar.js?v=20261227ux"></script>
   <script>
     // Hook: popola mini-summary quando si passa allo step guests
     var _originalGoToStep = goToStep;

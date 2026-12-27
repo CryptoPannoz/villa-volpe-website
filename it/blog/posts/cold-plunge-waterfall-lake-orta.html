@@ -323,7 +323,7 @@
   <script>
   (function(){
     var vids = document.querySelectorAll('video[data-inview]');
-    if(!vids.length) return;
+    if(!vids.length || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
     function load(v){
       if(v.dataset.loaded) return;
       v.dataset.loaded = '1';
