@@ -82,7 +82,7 @@ def alternates(relpath):
     html = open(os.path.join(ROOT, relpath), encoding="utf-8", errors="ignore").read()
     found = dict(RE_ALT.findall(html))
     out = []
-    for lg in LANGS + ["x-default"]:
+    for lg in LANGS + ["nl", "x-default"]:   # nl: solo l'articolo sulle spiagge
         if lg in found:
             out.append((lg, found[lg]))
     return out

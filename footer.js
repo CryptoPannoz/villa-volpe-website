@@ -26,28 +26,28 @@
       explore: 'Explore', discover: 'Discover', things: 'Things to do', story: 'Our Story', blog: 'Blog', faqs: 'FAQs',
       contact: 'Contact', address: 'Via Novara 38 - Orta San Giulio 28016 - Italy',
       book: 'Book', directBooking: 'Direct Booking (-15%)', airbnb: 'Airbnb Listing', crypto: 'Pay with Crypto',
-      rights: '© 2026 Villa Volpe. All rights reserved.'
+      rights: '© 2026 Villa Volpe. All rights reserved.', privacy: 'Privacy'
     },
     fr: {
       desc: 'Un cube de verre design sur la rive ensoleillée du lac d’Orta. À trois mètres d’une eau cristalline, avec vue sur l’île de San Giulio.',
       explore: 'Explorer', discover: 'Découvrir', things: 'À faire', story: 'Notre histoire', blog: 'Blog', faqs: 'FAQ',
       contact: 'Contact', address: 'Via Novara 38 - Orta San Giulio 28016 - Italie',
       book: 'Réserver', directBooking: 'Réservation directe (-15%)', airbnb: 'Annonce Airbnb', crypto: 'Payer en crypto',
-      rights: '© 2026 Villa Volpe. Tous droits réservés.'
+      rights: '© 2026 Villa Volpe. Tous droits réservés.', privacy: 'Confidentialité'
     },
     de: {
       desc: 'Ein Design-Glaswürfel am sonnigen Ufer des Ortasees. Drei Meter vom kristallklaren Wasser entfernt, mit Blick auf die Insel San Giulio.',
       explore: 'Entdecken', discover: 'Entdecken', things: 'Ausflüge', story: 'Unsere Geschichte', blog: 'Blog', faqs: 'FAQ',
       contact: 'Kontakt', address: 'Via Novara 38 - Orta San Giulio 28016 - Italien',
       book: 'Buchen', directBooking: 'Direktbuchung (-15%)', airbnb: 'Airbnb-Inserat', crypto: 'Mit Krypto zahlen',
-      rights: '© 2026 Villa Volpe. Alle Rechte vorbehalten.'
+      rights: '© 2026 Villa Volpe. Alle Rechte vorbehalten.', privacy: 'Datenschutz'
     },
     it: {
       desc: 'Un cubo di vetro di design sulla riva soleggiata del Lago d’Orta. A tre metri dall’acqua cristallina, con vista sull’Isola di San Giulio.',
       explore: 'Esplora', discover: 'Scopri', things: 'Cosa fare', story: 'La nostra storia', blog: 'Blog', faqs: 'FAQ',
       contact: 'Contatti', address: 'Via Novara 38 - Orta San Giulio 28016 - Italia',
       book: 'Prenota', directBooking: 'Prenotazione diretta (-15%)', airbnb: 'Annuncio Airbnb', crypto: 'Paga in crypto',
-      rights: '© 2026 Villa Volpe. Tutti i diritti riservati.'
+      rights: '© 2026 Villa Volpe. Tutti i diritti riservati.', privacy: 'Privacy'
     }
   };
   var t = T[lang];
@@ -103,6 +103,7 @@
       <div class="footer__bottom">
         <span>${t.rights}</span>
         <div class="footer__legal">
+          <a href="${toRoot}privacy.html" hreflang="en">${t.privacy}</a>
           <span>CIN: IT003112C2L7M2HAGX</span>
           <span>CIR: 00311200109</span>
         </div>

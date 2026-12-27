@@ -30,7 +30,7 @@ const BOOKING_CONFIG = {
   maxGuests: 4,
   email: 'booking@villa-volpe.com',
   // Cloudflare Turnstile (anti-bot, vedi sotto): sitekey PUBBLICA del widget
-  // "Villa Volpe prenotazioni" (account Cloudflare bebroggi@gmail.com, hostname
+  // "Villa Volpe prenotazioni" (account Cloudflare di Alberto, hostname
   // villa-volpe.com e www). Il secret sta solo su Vercel (TURNSTILE_SECRET_KEY di v5).
   // In locale la sitekey vera non funziona: per provare usare 1x00000000000000000000AA.
   turnstileSiteKey: '0x4AAAAAAFdxlq4pZgnIZlwS'

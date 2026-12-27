@@ -879,9 +879,13 @@ p {
 }
 
 /* ---------- Hero: autoplay video ---------- */
+/* Altezza minima, non fissa (27/12/2026): con `height: 100vh` e il contenuto in
+   basso, sugli schermi bassi (iPhone con le barre di Safari, telefono di
+   traverso) la card della chiusura finiva sotto il menu. Il padding in alto
+   tiene libero il menu e non cambia nulla dove lo spazio basta. */
 .hero--video {
-  height: 100vh;
-  min-height: 600px;
+  min-height: max(600px, 100vh);
+  padding-top: calc(var(--nav-height) + var(--promo-h) + 1rem);
 }
 .hero--video .hero__video {
   object-position: center center;
@@ -1908,9 +1912,9 @@ p {
   }
 
   .hero--video {
-    min-height: 680px;
+    min-height: max(680px, 100vh);
     align-items: center;
-    padding-top: calc(var(--nav-height) + var(--promo-h));
+    padding-top: calc(var(--nav-height) + var(--promo-h) + 1rem);
     padding-bottom: var(--space-lg);
   }
 
