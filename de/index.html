@@ -36,7 +36,7 @@
   <script>if(Date.now()>=Date.parse('2027-03-29T00:00:00+02:00'))document.documentElement.classList.remove('has-winter');</script>
   <link rel="preload" as="font" type="font/woff2" href="/fonts/inter-latin-var.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="/fonts/playfair-latin-var.woff2" crossorigin>
-  <link rel="stylesheet" href="../style.css?v=20261105ux">
+  <link rel="stylesheet" href="../style.css?v=20261227ux">
   <!-- Leaflet CSS viene caricato on-demand allo scroll (vedi script in fondo) -->
   <script type="application/ld+json">
   {
@@ -498,7 +498,7 @@
 
   <!-- Footer -->
 <div id="site-footer"></div>
-<script src="../footer.js?v=20261222"></script>
+<script src="../footer.js?v=20261227ux"></script>
 
   <!-- Lightbox -->
   <div class="lightbox" id="lightbox">
@@ -509,7 +509,7 @@
     <div class="lightbox__counter"></div>
   </div>
 
-  <script src="../main.js?v=20261105ux"></script>
+  <script src="../main.js?v=20261227ux"></script>
   <!-- Hero video: caricato dopo il load, messo in pausa fuori schermo, parallax -->
   <script>
   (function(){
@@ -579,7 +579,9 @@
   <script>
   (function(){
     var vids = document.querySelectorAll('video[data-inview]');
-    if(!vids.length || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    var net = navigator.connection || {};
+    /* niente video con «riduci movimento», Risparmio dati o 2G: resta la foto, come nelle testate (main.js) */
+    if(!vids.length || matchMedia('(prefers-reduced-motion: reduce)').matches || net.saveData || /(^|-)2g$/.test(net.effectiveType || '')) return;
     if(!('IntersectionObserver' in window)){
       vids.forEach(function(v){ v.play().catch(function(){}); });
       return;
@@ -604,7 +606,7 @@
   })();
   </script>
   <!-- Mappa: Leaflet + base cartografica condivisa (js/vv-map.js), caricate solo quando #map entra in vista -->
-  <script src="../js/vv-map.js"></script>
+  <script src="../js/vv-map.js?v=20261227ux"></script>
   <script>
   VVMap.whenVisible(document.getElementById('map'), function (L) {
     var lat = 45.7903779, lng = 8.4188104;
@@ -613,6 +615,7 @@
     L.marker([lat, lng]).addTo(map)
       .bindPopup('<strong>Villa Volpe</strong><br>Via Novara 38<br>Orta San Giulio 28016')
       .openPopup();
+    VVMap.tapToMove(map, 'Tippen, um die Karte zu bewegen');
   });
   </script>
   <!-- Lightbox logic -->

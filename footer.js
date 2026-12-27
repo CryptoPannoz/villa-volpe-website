@@ -118,7 +118,7 @@
     // Anteprima del feed Instagram subito sopra il footer: tutta la logica
     // (e la richiesta a v5, solo quando il footer si avvicina) sta in js/ig-feed.js.
     var igFeed = document.createElement('script');
-    igFeed.src = toRoot + 'js/ig-feed.js';
+    igFeed.src = toRoot + 'js/ig-feed.js?v=20261227ux';
     igFeed.async = true;
     document.body.appendChild(igFeed);
   }

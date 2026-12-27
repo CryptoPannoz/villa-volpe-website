@@ -159,5 +159,24 @@
     io.observe(el);
   }
 
-  window.VVMap = { whenVisible: whenVisible, load: load, addBase: addBase };
+  // Telefoni e tablet: la mappa resta ferma finche' non la si tocca, o il dito che scorre la pagina ci resta incastrato.
+  // Lo zoom a due dita va sempre. Usata in home e in «Cosa fare».
+  function tapToMove(map, label) {
+    if (!window.matchMedia || !window.matchMedia('(pointer: coarse)').matches || !map.dragging) return;
+    map.dragging.disable();
+    var unlock = document.createElement('button');
+    unlock.type = 'button';
+    unlock.className = 'ttd-map__unlock';
+    unlock.textContent = label || 'Tap to move the map';
+    window.L.DomEvent.disableClickPropagation(unlock);
+    function free() {
+      if (!map.dragging.enabled()) map.dragging.enable();
+      if (unlock.parentNode) unlock.parentNode.removeChild(unlock);
+    }
+    unlock.addEventListener('click', free);
+    map.on('popupopen', free);
+    map.getContainer().appendChild(unlock);
+  }
+
+  window.VVMap = { whenVisible: whenVisible, load: load, addBase: addBase, tapToMove: tapToMove };
 })();

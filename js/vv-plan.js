@@ -54,7 +54,7 @@
     { x: -1, y: 322, anchor: 'outdoor', photo: 'villavolpeorta-exterior-outdoor-shower-stone-sink.jpg',
       t: ['Outdoor shower', 'Doccia esterna', 'Außendusche', 'Douche extérieure'],
       d: ['Hot and cold, for after a swim in the lake.', 'Calda e fredda, per dopo il bagno nel lago.', 'Warm und kalt, für nach dem Baden im See.', 'Chaude et froide, pour après la baignade.'] },
-    { x: -55, y: 322, anchor: 'outdoor', photo: 'villavolpeorta-exterior-sunloungers-sunset-lake-reflection.jpg',
+    { x: -86, y: 322, anchor: 'outdoor', photo: 'villavolpeorta-exterior-sunloungers-sunset-lake-reflection.jpg',
       t: ['Private lake access', 'Accesso privato al lago', 'Privater Seezugang', 'Accès privé au lac'],
       d: ['No beach: a stone wall on the water, with steps down into the lake. Swim, paddle or simply watch the sunset over San Giulio.', 'Niente spiaggia: un muro di pietra sull\'acqua, con i gradini che scendono nel lago. Bagno, SUP o solo il tramonto su San Giulio.', 'Kein Strand: eine Steinmauer am Wasser, mit Stufen hinunter in den See. Baden, paddeln oder einfach den Sonnenuntergang über San Giulio genießen.', 'Pas de plage : un mur de pierre au bord de l\'eau, avec des marches qui descendent dans le lac. Baignade, paddle ou simplement le coucher de soleil sur San Giulio.'] }
   ];

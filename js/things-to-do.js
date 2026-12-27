@@ -98,6 +98,7 @@
     activeFilter = cat;
     chips.forEach(function (c) {
       c.classList.toggle('is-active', c.getAttribute('data-filter') === cat);
+      c.setAttribute('aria-pressed', String(c.getAttribute('data-filter') === cat));
     });
     pois.forEach(function (p) {
       // «pick» = le scelte di casa (data-pick), trasversali alle categorie
@@ -117,7 +118,20 @@
   }
 
   chips.forEach(function (c) {
-    c.addEventListener('click', function () { applyFilter(c.getAttribute('data-filter')); });
+    c.addEventListener('click', function () {
+      applyFilter(c.getAttribute('data-filter'));
+      // A meta' elenco le schede tolte accorciano la pagina e ci si ritrovava nel footer: si torna alla prima rimasta
+      var rows = pois.filter(function (p) { return p.cat !== 'villa' && p.el.style.display !== 'none'; });
+      if (!rows.length) return;
+      var first = rows.reduce(function (a, p) {
+        return p.el.getBoundingClientRect().top < a.el.getBoundingClientRect().top ? p : a;
+      });
+      var bar = c.parentNode.getBoundingClientRect();
+      if (first.el.getBoundingClientRect().top >= bar.bottom) return;
+      var nav = document.getElementById('nav') || document.querySelector('.nav');
+      first.el.style.scrollMarginTop = (bar.height + (nav ? nav.offsetHeight : 80) + 32) + 'px';
+      first.el.scrollIntoView({ block: 'start', behavior: 'instant' });
+    });
     // How many places each chip shows (the villa marker is always there, so it doesn't count)
     var f = c.getAttribute('data-filter');
     var n = pois.filter(function (p) {
@@ -248,21 +262,7 @@
 
     // Su telefono un dito che scorre la pagina non deve restare incastrato nella
     // mappa (400px su 812): si sposta solo dopo un tocco, lo zoom a due dita va sempre.
-    if (COARSE && map.dragging) {
-      map.dragging.disable();
-      var unlock = document.createElement('button');
-      unlock.type = 'button';
-      unlock.className = 'ttd-map__unlock';
-      unlock.textContent = mapEl.getAttribute('data-t-unlock') || 'Tap to move the map';
-      L.DomEvent.disableClickPropagation(unlock);
-      var free = function () {
-        if (!map.dragging.enabled()) map.dragging.enable();
-        if (unlock.parentNode) unlock.parentNode.removeChild(unlock);
-      };
-      unlock.addEventListener('click', free);
-      map.on('popupopen', free);
-      mapEl.appendChild(unlock);
-    }
+    VVMap.tapToMove(map, mapEl.getAttribute('data-t-unlock'));
 
     // Open the villa marker by default so guests get their bearing — solo su
     // computer: sul telefono il fumetto copriva quasi tutti i pin.

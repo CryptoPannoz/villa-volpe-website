@@ -55,8 +55,9 @@
       icon: (function (i) { return i ? (i.className.match(/ttd-ico--([\w-]+)/) || [])[1] : ''; })(a.querySelector('.ttd-card__cat .ttd-ico')),
       title: text(a, '.ttd-card__title'),
       desc: text(a, '.ttd-card__desc'),
-      src: img.currentSrc || img.src,
+      src: img.src,   // la grande: currentSrc puo' essere la versione da 360
       w: +img.getAttribute('width') || 720,
+      h: +img.getAttribute('height') || 450,
       portrait: +img.getAttribute('height') > +img.getAttribute('width'),
       tel: tel ? { href: tel.getAttribute('href'), text: tel.textContent.trim() } : null,
       web: web ? web.getAttribute('href') : '',
@@ -85,6 +86,7 @@
       img.sizes = sizes;
       img.srcset = c.src.replace(/\.webp/, '-360.webp') + ' 360w, ' + c.src + ' ' + c.w + 'w';
     }
+    img.width = c.w; img.height = c.h;   // il posto c'e' gia': senza, le carte non ancora caricate erano alte 9px
     img.src = c.src;
   }
 
@@ -204,6 +206,7 @@
       });
       dealt = true;
       layout(true);
+      table.scrollLeft = 0;   // telefono: la fila scelta si legge dalla prima carta
     });
   });
 

@@ -2795,6 +2795,11 @@ html:has(.nav:not(.nav--hidden)) .ttd-filters { top: calc(var(--promo-h) + var(-
   .ttd-drawer__shuffle { display: none; }
 }
 
+/* Il cassetto lo riempie js/ttd-drawer.js: lo spazio c'e' gia' prima, o la lista sotto saltava giu' */
+.ttd-drawer { min-height: 1390px; }
+@media (min-width: 768px) { .ttd-drawer { min-height: 1200px; } }
+@media (min-width: 1280px) { .ttd-drawer { min-height: 1500px; } }
+
 /* The card turned over */
 .ttd-dlg {
   width: min(560px, 92vw);
@@ -2872,12 +2877,17 @@ html:has(.nav:not(.nav--hidden)) .ttd-filters { top: calc(var(--promo-h) + var(-
 }
 .ttd-dlg__arrow { width: 2.6rem; height: 2.6rem; font-size: 1.5rem; line-height: 1; }
 .ttd-dlg__turn { padding: 0.65rem 1.1rem; font: 500 0.82rem/1 'Inter', sans-serif; }
+/* Schermi bassi (telefono piccolo o in orizzontale): la × stava fuori e il testo lungo non scorreva */
+@media (max-height: 660px) {
+  .ttd-dlg__close { top: 0.4rem; right: 0.4rem; z-index: 2; background: rgba(24, 18, 14, 0.62); }
+  .ttd-flip__back { min-height: min(300px, calc(100dvh - 6rem)); max-height: calc(100dvh - 6rem); overflow-y: auto; overscroll-behavior: contain; padding-right: 3.4rem; }
+}
 @media (prefers-reduced-motion: reduce) {
   .ttd-flip, .ttd-bc { transition: none; }
 }
 
 .ttd-card__contact { margin: 0.5rem 0 0; font-size: 0.82rem; color: var(--color-text-muted); }
-.ttd-card__contact a { color: inherit; }
+.ttd-card__contact a { display: inline-block; padding-block: 0.3rem; color: var(--color-accent-text); text-decoration: underline; text-underline-offset: 0.2em; }
 .ttd-card__cat {
   display: inline-flex;
   align-items: center;
@@ -3101,6 +3111,9 @@ html:has(.nav:not(.nav--hidden)) .ttd-filters { top: calc(var(--promo-h) + var(-
   display: block;
 }
 .vv-cinema__media video { opacity: 0; transition: opacity 1.2s var(--ease-out-expo); }
+/* Testate: il video e' 2px piu' piccolo del poster identico che ha sotto. A pari misura Chrome contava il video come
+   immagine principale (LCP), che arriva dopo: 5,2 s invece di 2 s su telefono. */
+.page-header--cinema .vv-cinema__media video { inset: 1px; width: calc(100% - 2px); height: calc(100% - 2px); }
 .vv-cinema__media video.is-playing { opacity: 1; }
 .vv-cinema::after {
   content: '';
@@ -3117,7 +3130,14 @@ html:has(.nav:not(.nav--hidden)) .ttd-filters { top: calc(var(--promo-h) + var(-
   margin: 0 auto;
   padding: var(--space-2xl) var(--space-md) var(--space-xl);
 }
-.vv-cinema .label { color: rgba(255, 255, 255, .78); }
+/* Etichette da 12px sulla foto: col cielo chiaro dietro erano a 1,6:1. L'ombra scurisce solo intorno alle lettere. */
+.vv-cinema .label,
+.page-header--cinema .page-header__label,
+.cta-banner--cinema p {
+  color: var(--color-white);
+  text-shadow: 0 0 3px rgba(10, 16, 22, .75), 0 0 14px rgba(10, 16, 22, .7), 0 0 30px rgba(10, 16, 22, .55);
+}
+.vv-cinema .label { text-shadow: 0 0 2px rgba(10, 16, 22, .85), 0 0 5px rgba(10, 16, 22, .8), 0 0 12px rgba(10, 16, 22, .8), 0 0 28px rgba(10, 16, 22, .7); }
 .vv-cinema__title {
   font-family: var(--font-display);
   font-weight: 400;
@@ -3398,7 +3418,6 @@ html.no-io .vv-cinema .label { opacity: 1; transform: none; }
 }
 .page-header--cinema .page-header__title { color: var(--color-white); font-size: clamp(2.8rem, 7vw, 5.6rem); }
 .page-header--cinema .page-header__desc { color: rgba(255, 255, 255, .85); }
-.page-header--cinema .page-header__label { color: rgba(255, 255, 255, .8); }
 .page-header--cinema::after {
   content: '';
   position: absolute;
@@ -3574,6 +3593,7 @@ html.no-io .vv-cinema .label { opacity: 1; transform: none; }
 }
 .vv-plan__num::after {
   content: ""; position: absolute; inset: -5px; border-radius: 50%; border: 2px solid var(--color-accent);
+  pointer-events: none;   /* l'alone cresce fino al punto vicino e ne rubava il tocco */
   opacity: 0; animation: vv-plan-pulse 2.6s ease-out infinite;
 }
 .vv-plan__pin:hover .vv-plan__num, .vv-plan__pin[aria-pressed="true"] .vv-plan__num { transform: scale(1.12); background: var(--color-black); }
@@ -3591,12 +3611,14 @@ html.no-io .vv-cinema .label { opacity: 1; transform: none; }
 .vv-plan__strip { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
 .vv-plan__strip::-webkit-scrollbar { display: none; }
 .vv-plan__strip .vv-plan__photo { flex: 0 0 100%; scroll-snap-align: start; }
-.vv-plan__dots { position: absolute; left: 0; right: 0; bottom: 10px; display: flex; justify-content: center; gap: 7px; }
-.vv-plan__dot {
-  width: 9px; height: 9px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+.vv-plan__dots { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; }
+/* puntino di 9px dentro un'area da toccare di 28 */
+.vv-plan__dot { width: 28px; height: 28px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
+.vv-plan__dot::before {
+  content: ""; width: 9px; height: 9px; border-radius: 50%;
   background: rgba(255, 255, 255, 0.55); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
 }
-.vv-plan__dot[aria-current="true"] { background: #fff; }
+.vv-plan__dot[aria-current="true"]::before { background: #fff; }
 .vv-plan__body { padding: 1.4rem 1.4rem 1.25rem; }
 .vv-plan__head { display: flex; align-items: center; gap: 0.75rem; }
 .vv-plan__badge {
@@ -3604,7 +3626,7 @@ html.no-io .vv-cinema .label { opacity: 1; transform: none; }
   font: 600 13px/28px var(--font-body); text-align: center;
 }
 .vv-plan__title { flex: 1; margin: 0; font-family: var(--font-display); font-size: 1.55rem; line-height: 1.2; }
-.vv-plan__close { flex: none; border: 0; background: none; font-size: 1.6rem; line-height: 1; color: var(--color-text-muted); cursor: pointer; padding: 0 0.25rem; }
+.vv-plan__close { flex: none; border: 0; background: none; font-size: 1.6rem; line-height: 1; color: var(--color-text-muted); cursor: pointer; width: 44px; height: 44px; margin: -10px -12px -10px 0; padding: 0; }
 .vv-plan__text { margin: 0.75rem 0 0; color: var(--color-text-light); line-height: 1.65; }
 .vv-plan__hint { margin: 0.9rem 0 0; font-size: 0.85rem; color: var(--color-accent-text); }
 .vv-plan__nav { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 1.1rem; }
@@ -3718,9 +3740,9 @@ body:has(.booking-widget) .season-card:not(.season-card--hero) { display: none; 
 /* Chiusura invernale — su telefono la card era alta 132px (16% dello schermo)
    su ogni pagina: diventa una barra bassa di due righe attaccata al fondo.
    Desktop e card della home invariati. */
-@media (max-width: 600px) {
+@media (max-width: 600px), (max-height: 480px) {
   .has-winter .season-card:not(.season-card--hero) {
-    left: 0; right: 0; bottom: 0; width: auto;
+    left: 0; right: 0; bottom: 0; width: auto; max-width: none;
     align-items: center;
     gap: 0.7rem;
     padding: 0.6rem 3rem calc(0.65rem + env(safe-area-inset-bottom, 0px)) 1rem;
@@ -3997,3 +4019,6 @@ body:has(.booking-widget) .season-card:not(.season-card--hero) { display: none; 
   font-size: .85rem;
   color: var(--color-text-muted);
 }
+
+/* Tabelle degli articoli: in tedesco le parole lunghe spingevano l'ultima colonna fuori dal telefono */
+.post-content th, .post-content td { -webkit-hyphens: auto; hyphens: auto; }

@@ -161,7 +161,21 @@
     wrap.appendChild(grid);
     wrap.appendChild(cta);
     section.appendChild(wrap);
-    anchor.parentNode.insertBefore(section, anchor);
+    insertOffscreen(section);
+  }
+
+  // La sezione e' alta e nasce sopra il footer: se il footer e' gia' sullo schermo (chi scorre in fretta) lo farebbe
+  // saltare via. Si inserisce solo quando il punto e' ancora sotto la finestra; altrimenti si aspetta che si risalga.
+  function insertOffscreen(section) {
+    function tryNow() {
+      if (anchor.getBoundingClientRect().top < window.innerHeight) return false;
+      anchor.parentNode.insertBefore(section, anchor);
+      return true;
+    }
+    if (tryNow()) return;
+    window.addEventListener('scroll', function onScroll() {
+      if (tryNow()) window.removeEventListener('scroll', onScroll);
+    }, { passive: true });
   }
 
   function load() {
@@ -208,7 +222,7 @@
           return;
         }
       }
-    }, { rootMargin: '600px 0px' });
+    }, { rootMargin: '1800px 0px' });
     io.observe(anchor);
   } else if (document.readyState === 'complete') {
     start();
