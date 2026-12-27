@@ -330,6 +330,14 @@ h3 {
   outline-offset: 2px;
 }
 
+/* ── Solo partenza: quel giorno arriva un altro ospite ── */
+.calendar-day.checkout-only {
+  color: var(--text-primary);
+  border: 1px dashed var(--accent-color);
+}
+
+.calendar-day.checkout-only:hover { background-color: var(--bg-hover); }
+
 /* ── Selezionato ── */
 .calendar-day.selected {
   background-color: var(--primary-color);

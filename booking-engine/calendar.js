@@ -13,6 +13,7 @@
  * Fix inclusi:
  *   - CORS risolto con fetch/text-plain
  *   - Checkout day disponibile (checkout avviene la mattina)
+ *   - Giorno di arrivo di un altro ospite selezionabile come partenza (27/12/2026)
  *   - Gap liberi evidenziati visivamente
  * ═══════════════════════════════════════════════════════════
  */
@@ -199,6 +200,8 @@ var I18N = {
     ariaAvailable: 'available',
     ariaCheckin: 'selected as check-in',
     ariaCheckout: 'selected as check-out',
+    ariaCheckoutOnly: 'available as check-out only',
+    checkoutOnly: function(d) { return d + ': check-out only'; },
     ariaGapSelect: function(from, to) { return 'Select availability from ' + from + ' to ' + to; },
     promoTag: 'Offer',
     promoNights: function(p) { return '7 nights · ' + p + ' all included'; },
@@ -253,6 +256,8 @@ var I18N = {
     ariaAvailable: 'disponible',
     ariaCheckin: 'sélectionné comme arrivée',
     ariaCheckout: 'sélectionné comme départ',
+    ariaCheckoutOnly: 'disponible uniquement comme départ',
+    checkoutOnly: function(d) { return d + ' : départ uniquement'; },
     ariaGapSelect: function(from, to) { return 'Sélectionner la disponibilité du ' + from + ' au ' + to; },
     promoTag: 'Offre',
     promoNights: function(p) { return '7 nuits · ' + p + ' tout compris'; },
@@ -307,6 +312,8 @@ var I18N = {
     ariaAvailable: 'verfügbar',
     ariaCheckin: 'als Anreise ausgewählt',
     ariaCheckout: 'als Abreise ausgewählt',
+    ariaCheckoutOnly: 'nur als Abreise verfügbar',
+    checkoutOnly: function(d) { return d + ': nur Abreise'; },
     ariaGapSelect: function(from, to) { return 'Verfügbarkeit vom ' + from + ' bis ' + to + ' auswählen'; },
     promoTag: 'Angebot',
     promoNights: function(p) { return '7 Nächte · ' + p + ' alles inklusive'; },
@@ -361,6 +368,8 @@ var I18N = {
     ariaAvailable: 'disponibile',
     ariaCheckin: 'selezionato come check-in',
     ariaCheckout: 'selezionato come check-out',
+    ariaCheckoutOnly: 'disponibile solo come check-out',
+    checkoutOnly: function(d) { return d + ': solo check-out'; },
     ariaGapSelect: function(from, to) { return 'Seleziona la disponibilit\u00e0 dal ' + from + ' al ' + to; },
     promoTag: 'Offerta',
     promoNights: function(p) { return '7 notti \u00b7 ' + p + ' tutto incluso'; },
@@ -900,6 +909,8 @@ function renderCalendar() {
   var today = new Date();
   today.setHours(0, 0, 0, 0);
 
+  var checkoutOnlyDay = null;
+
   // Day cells
   for (var day = 1; day <= daysInMonth; day++) {
     var date = new Date(year, month, day);
@@ -912,8 +923,18 @@ function renderCalendar() {
     var isPast = date < today;
     var isBlocked = isDateBlocked(date);
 
-    if (isPast || isBlocked) {
-      dayCell.classList.add('blocked');
+    if (canOnlyCheckOut(date)) {
+      // Giorno di arrivo di un altro ospite: la notte e' presa, ma la mattina si puo' partire
+      checkoutOnlyDay = date;
+      dayCell.classList.add('checkout-only');
+      dayCell.setAttribute('aria-label', formatDateDisplay(date) + ' ' + T.ariaCheckoutOnly);
+      dayCell.addEventListener('click', (function(d) {
+        return function() { selectDate(d); };
+      })(new Date(date)));
+    } else if (isPast || isBlocked) {
+      // gia' scelto come partenza: resta spento (non puo' diventare un arrivo) ma non barrato
+      var isChosenCheckout = state.checkOutDate && date.toDateString() === state.checkOutDate.toDateString();
+      if (!isChosenCheckout) dayCell.classList.add('blocked');
       dayCell.disabled = true;
       dayCell.setAttribute('aria-label', formatDateDisplay(date) + ' ' + T.ariaUnavailable);
     } else {
@@ -962,6 +983,12 @@ function renderCalendar() {
     }
 
     grid.appendChild(dayCell);
+  }
+
+  // Scelto l'arrivo, il suggerimento dice quale giorno vale solo come partenza
+  var hint = document.getElementById('selection-hint');
+  if (hint && state.checkInDate && !state.checkOutDate) {
+    hint.textContent = T.hintCheckout + (checkoutOnlyDay ? ' · ' + T.checkoutOnly(formatDateDisplay(checkoutOnlyDay)) : '');
   }
 
   // Se il calendario è caricato, aggiorna il loading state
@@ -1475,6 +1502,16 @@ function calculateNights(checkIn, checkOut) {
 
 function isDateBlocked(date) {
   return state.blockedDates.indexOf(formatLocalISO(date)) >= 0;
+}
+
+/**
+ * Il primo giorno occupato dopo le notti libere: ci arriva un altro ospite, quindi non ci si dorme, ma ci si puo'
+ * fermare fino alla mattina. Vale solo mentre si sceglie la partenza, e solo se il soggiorno raggiunge il minimo.
+ */
+function canOnlyCheckOut(date) {
+  if (!state.checkInDate || state.checkOutDate || date <= state.checkInDate || !isDateBlocked(date)) return false;
+  return calculateNights(state.checkInDate, date) >= minNightsFor(state.checkInDate)
+    && !hasBlockedDatesInRange(state.checkInDate, date);
 }
 
 function hasBlockedDatesInRange(startDate, endDate) {
