@@ -21,6 +21,25 @@
 
   window.addEventListener('scroll', handleScroll, { passive: true });
 
+  // ---------- Tendine del menu su tablet Android ----------
+  // Senza mouse il primo tocco su «Scopri» apriva subito la pagina e le voci
+  // della tendina restavano irraggiungibili (Safari su iPad fa gia' da solo:
+  // primo tocco apre, secondo naviga). Qui lo stesso per tutti i tablet.
+  if (window.matchMedia('(hover: none)').matches) {
+    document.querySelectorAll('.nav__group > .nav__link').forEach(function (link) {
+      const sub = link.nextElementSibling;
+      let wasOpen = false;
+      link.addEventListener('touchstart', function () {
+        wasOpen = !!sub && getComputedStyle(sub).visibility === 'visible';
+      }, { passive: true });
+      link.addEventListener('click', function (event) {
+        if (!sub || wasOpen || event.detail === 0) return;   // detail 0 = tastiera
+        event.preventDefault();
+        link.focus();
+      });
+    });
+  }
+
   // ---------- Mobile menu ----------
   const navToggle = document.getElementById('navToggle');
   const mobileMenu = document.getElementById('mobileMenu');

@@ -466,7 +466,10 @@ p {
 
 @keyframes season-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 
-@media (max-width: 900px) {
+@media (max-width: 1100px) {
+  .has-winter .season-card--hero { width: 36vw; }   /* in francese toccava il secondo bottone */
+}
+@media (max-width: 1023px) {
   .has-winter .season-card--hero { position: static; width: auto; max-width: 420px; margin-bottom: 1.5rem; }
 }
 @media (max-width: 600px) {
@@ -516,7 +519,7 @@ p {
 .home-ttd__fan:hover .home-ttd__card:nth-child(5), .home-ttd__fan:focus-visible .home-ttd__card:nth-child(5) { --r: 0deg; --y: -2%; }
 @media (max-width: 900px) {
   .home-ttd__inner { grid-template-columns: 1fr; gap: var(--space-md); }
-  .home-ttd__fan { height: 300px; order: -1; }
+  .home-ttd__fan { height: 320px; order: -1; width: 100%; max-width: 520px; margin-inline: auto; }
 }
 @media (prefers-reduced-motion: reduce) { .home-ttd__card { transition: none; } }
 @media (max-width: 520px) { .home-ttd__fan { height: 250px; } }
@@ -670,6 +673,11 @@ p {
   transition: all var(--duration) var(--ease);
 }
 
+@media (min-width: 769px) and (max-width: 1023px) {
+  .nav__links { gap: 1.6rem; }
+  .nav__cta { padding-inline: 1rem; }
+}
+
 .nav__cta:hover {
   background: var(--color-accent-fill);
   color: var(--color-white);
@@ -679,21 +687,20 @@ p {
 .nav__lang {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.1rem;
 }
 
 .nav__lang-link {
   font-size: 0.78rem;
   font-weight: 600;
   letter-spacing: 0.06em;
-  padding-block: 0.3rem;
+  padding: 0.3rem;
   color: var(--color-text-muted);
   transition: color var(--duration) var(--ease);
 }
 
 .nav__lang-link + .nav__lang-link {
   border-left: 1px solid var(--color-border);
-  padding-left: 0.4rem;
 }
 
 .nav__lang-link:hover {
@@ -1439,7 +1446,7 @@ p {
 .footer__desc {
   font-size: 0.95rem;
   line-height: 1.7;
-  opacity: 0.7;
+  color: inherit;   /* il grigio di <p> sul fondo scuro dava 2,3:1 */
   max-width: 350px;
 }
 
@@ -1479,13 +1486,17 @@ p {
   justify-content: space-between;
   align-items: center;
   font-size: 0.8rem;
-  opacity: 0.5;
+  opacity: 0.8;
 }
 
 .footer__legal {
   display: flex;
-  gap: var(--space-md);
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 var(--space-md);
+  line-height: 2;
 }
+.footer__legal a { display: inline-block; text-decoration: underline; text-underline-offset: 3px; }
 
 .footer__social {
   display: flex;
@@ -1674,6 +1685,11 @@ p {
     grid-row: auto;
     grid-column: 1 / -1;
   }
+  /* foto grande + tre piccole: la terza prende tutta la riga invece di lasciare un vuoto */
+  .mosaic > .mosaic__thumb:last-child:nth-child(even) {
+    grid-column: 1 / -1;
+    aspect-ratio: 3/2;
+  }
   .mosaic__bottom {
     grid-template-columns: 1fr;
   }
@@ -1801,15 +1817,26 @@ p {
   background: var(--color-bg);
   flex-direction: column;
   align-items: center;
+  /* 27/12/2026: su schermi bassi le prime voci finivano sotto la barra in alto e
+     il menu non scorreva. `safe` riparte dall'alto quando le voci non ci stanno. */
   justify-content: center;
-  gap: var(--space-lg);
+  justify-content: safe center;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: calc(var(--nav-height) + var(--promo-h) + 1rem) 0 1.5rem;
+  gap: clamp(1.25rem, 4.5vh, 3rem);
+  gap: clamp(1.25rem, 4.5dvh, 3rem);
   opacity: 0;
+  visibility: hidden;   /* chiuso: i suoi link non prendono il focus da tastiera */
   pointer-events: none;
-  transition: opacity var(--duration) var(--ease);
+  transition: opacity var(--duration) var(--ease), visibility var(--duration);
 }
+
+.mobile-menu > * { flex-shrink: 0; }
 
 .mobile-menu--open {
   opacity: 1;
+  visibility: visible;
   pointer-events: all;
 }
 
@@ -1836,10 +1863,6 @@ p {
 
 /* ---------- Responsive ---------- */
 @media (max-width: 1024px) {
-  .features {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
   .stats {
     grid-template-columns: repeat(2, 1fr);
     gap: var(--space-lg);
@@ -2527,7 +2550,7 @@ html:has(.nav:not(.nav--hidden)) .ttd-filters { top: calc(var(--promo-h) + var(-
 }
 
 /* Postcards on the table (article[data-postcard]): white border and the fox stamp */
-.ttd-bc--postcard { padding: 6px; border-radius: 2px; }
+.ttd-bc.ttd-bc--postcard { padding: 6px; border-radius: 2px; }
 .ttd-bc--postcard img { aspect-ratio: 16 / 10; object-fit: cover; border-radius: 0; }
 .ttd-bc--postcard::before {
   content: "🦊";
@@ -2547,7 +2570,7 @@ html:has(.nav:not(.nav--hidden)) .ttd-filters { top: calc(var(--promo-h) + var(-
 .ttd-fan__card--postcard img { aspect-ratio: 16 / 10; object-fit: cover; border-radius: 0; }
 
 /* …and on the table, a photo print with its ribbon */
-.ttd-bc--top { padding: 8px 8px 30px; border-radius: 3px; }
+.ttd-bc.ttd-bc--top { padding: 8px 8px 30px; border-radius: 3px; }
 .ttd-bc--top img { border-radius: 1px; aspect-ratio: 16 / 10; object-fit: cover; }
 .ttd-bc--top::after {
   content: attr(data-label);
@@ -2701,7 +2724,7 @@ html:has(.nav:not(.nav--hidden)) .ttd-filters { top: calc(var(--promo-h) + var(-
 .ttd-tab:hover, .ttd-drawer__shuffle:hover { border-color: #D9C3A0; color: #fff; }
 .ttd-tab.is-active { background: #F4ECDF; border-color: #F4ECDF; color: #2B221C; }
 .ttd-drawer__shuffle { border-style: dashed; }
-.ttd-drawer__hint { margin: var(--space-sm) 0 0; text-align: center; font-size: 0.8rem; color: rgba(244, 236, 223, 0.55); }
+.ttd-drawer__hint { margin: var(--space-sm) auto 0; text-align: center; font-size: 0.8rem; color: rgba(244, 236, 223, 0.55); }
 .ttd-drawer__hint .only-touch { display: none; }
 
 .ttd-table { position: relative; height: 640px; max-width: 1180px; margin: 0 auto; }
@@ -3338,6 +3361,7 @@ html.no-io .vv-cinema .label { opacity: 1; transform: none; }
   .gallery--bento { grid-template-columns: repeat(2, 1fr); grid-auto-rows: 42vw; gap: 6px; grid-auto-flow: dense; }
   .gallery--bento .gallery__item--big { grid-column: span 2; grid-row: span 1; }
   .gallery--bento .gallery__item--tall { grid-row: span 1; }
+  .gallery--bento .gallery__item:last-child { grid-column: span 2; }   /* dieci foto: la decima restava accanto a un vuoto */
 }
 
 /* ---------- Testata del blog con loop video ---------- */
@@ -3621,7 +3645,7 @@ html.no-io .vv-cinema .label { opacity: 1; transform: none; }
 .nav__sub a:hover, .nav__sub a:focus-visible { color: var(--color-black); background: rgba(139, 115, 85, 0.08); }
 .nav__sub a[aria-current="page"] { color: var(--color-accent-text); }
 
-.mobile-menu__sub { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 0.6rem; margin: -1.9rem 0 -0.6rem; padding: 0 1rem; }
+.mobile-menu__sub { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 0.6rem; margin: calc(-1 * clamp(0.6rem, 2.6vh, 1.9rem)) 0 -0.6rem; padding: 0 1rem; }
 .mobile-menu .mobile-menu__sub a {
   display: inline-block; padding: 0.75rem 0.5rem;   /* 44px di altezza al tocco */
   font-family: var(--font-body); font-size: 0.82rem; font-weight: 500;

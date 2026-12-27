@@ -75,7 +75,7 @@
   stage.appendChild(img);
   var pins = POINTS.map(function (p, i) {
     var pos = xy(p.x, p.y);
-    var b = el('button', 'vv-plan__pin' + (p.room ? ' vv-plan__pin--room' : ''), { type: 'button', 'aria-label': (i + 1) + '. ' + p.t[L], 'aria-pressed': 'false' });
+    var b = el('button', 'vv-plan__pin' + (p.room ? ' vv-plan__pin--room' : ''), { type: 'button', 'aria-label': (i + 1) + ' ' + p.t[L], 'aria-pressed': 'false' });
     b.style.left = pos.left + '%';
     b.style.top = pos.top + '%';
     b.innerHTML = '<span class="vv-plan__num">' + (i + 1) + '</span>' + (p.room ? '<span class="vv-plan__name">' + p.t[L] + '</span>' : '');

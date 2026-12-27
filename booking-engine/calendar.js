@@ -844,7 +844,7 @@ function renderAvailableGapsList() {
 
   for (var b = 0; b < blocks.length; b++) {
     var block = blocks[b];
-    html += '<button type="button" class="gap-chip" data-gap-index="' + block.gapIndex + '" data-start="' + block.start.toISOString() + '" data-end="' + block.end.toISOString() + '" aria-label="' + T.ariaGapSelect(formatDateDisplay(block.start), formatDateDisplay(block.end)) + '">'
+    html += '<button type="button" class="gap-chip" data-gap-index="' + block.gapIndex + '" data-start="' + block.start.toISOString() + '" data-end="' + block.end.toISOString() + '">'
       + '<span class="gap-dates">'
       + formatDateShort(block.start) + ' → ' + formatDateShort(block.end)
       + '</span>'
