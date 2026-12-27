@@ -11,10 +11,11 @@
   <meta name="theme-color" content="#8B7355">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Book Villa Volpe — Lake Orta | Direct Booking −15%</title>
-  <meta name="description" content="Book Villa Volpe directly and save 15% versus Airbnb. Two bedrooms, private lake access, Lake Orta. Check real-time availability and reserve online.">
+  <meta name="description" content="Book Villa Volpe directly and save 15% versus Airbnb. Two bedrooms, private lake access, Lake Orta. Check the available dates and send a booking request.">
   <meta property="og:title" content="Book Villa Volpe — Lake Orta | Direct Booking −15%">
-  <meta property="og:description" content="Book Villa Volpe directly and save 15% versus Airbnb. Two bedrooms, private lake access, Lake Orta. Check real-time availability and reserve online.">
+  <meta property="og:description" content="Book Villa Volpe directly and save 15% versus Airbnb. Two bedrooms, private lake access, Lake Orta. Check the available dates and send a booking request.">
   <meta property="og:type" content="website">
+  <meta property="og:url" content="https://www.villa-volpe.com/book.html">
   <meta property="og:image" content="https://www.villa-volpe.com/images/villa-volpe-hero-new.jpg">
   <link rel="canonical" href="https://www.villa-volpe.com/book.html">
   <meta property="og:locale" content="en_US">
@@ -23,7 +24,7 @@
   <meta property="og:locale:alternate" content="it_IT">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Book Villa Volpe — Lake Orta | Direct Booking −15%">
-  <meta name="twitter:description" content="Book Villa Volpe directly and save 15% versus Airbnb. Two bedrooms, private lake access, Lake Orta. Check real-time availability and reserve online.">
+  <meta name="twitter:description" content="Book Villa Volpe directly and save 15% versus Airbnb. Two bedrooms, private lake access, Lake Orta. Check the available dates and send a booking request.">
   <meta name="twitter:image" content="https://www.villa-volpe.com/images/villa-volpe-hero-new.jpg">
   <link rel="alternate" hreflang="en" href="https://www.villa-volpe.com/book.html">
   <link rel="alternate" hreflang="fr" href="https://www.villa-volpe.com/fr/book.html">
@@ -35,8 +36,8 @@
   <script>if(Date.now()>=Date.parse('2027-03-29T00:00:00+02:00'))document.documentElement.classList.remove('has-winter');</script>
   <link rel="preload" as="font" type="font/woff2" href="/fonts/inter-latin-var.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="/fonts/playfair-latin-var.woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=20261105ux">
-  <link rel="stylesheet" href="booking-engine/styles.css?v=20261227co">
+  <link rel="stylesheet" href="style.css?v=20261227ux">
+  <link rel="stylesheet" href="booking-engine/styles.css?v=20261227ux">
   <style>
     /* ── Layout: single column, centrato ── */
     .booking-layout {
@@ -77,7 +78,7 @@
     "@context": "https://schema.org",
     "@type": "WebPage",
     "name": "Book Villa Volpe — Lake Orta | Direct Booking −15%",
-    "description": "Book Villa Volpe directly and save 15% versus Airbnb. Two bedrooms, private lake access, Lake Orta. Check real-time availability and reserve online.",
+    "description": "Book Villa Volpe directly and save 15% versus Airbnb. Two bedrooms, private lake access, Lake Orta. Check the available dates and send a booking request.",
     "url": "https://www.villa-volpe.com/book.html",
     "inLanguage": "en",
     "primaryImageOfPage": {
@@ -255,7 +256,7 @@
     <p class="page-header__desc">Check availability and book directly — save 15% compared to Airbnb.</p>
     <div class="booking-trust-strip" aria-label="Guest trust signals">
       <span>690+ happy guests</span>
-      <span>4.91 Airbnb rating</span>
+      <span>4.92 Airbnb rating</span>
       <span>Confirmation within 24 hours</span>
     </div>
   </header>
@@ -322,7 +323,7 @@
                 <button class="nav-btn" id="prev-month" aria-label="Previous month">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
                 </button>
-                <h3 id="current-month"></h3>
+                <h3 id="current-month" aria-live="polite"></h3>
                 <button class="nav-btn" id="next-month" aria-label="Next month">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
                 </button>
@@ -341,7 +342,7 @@
 
             <p class="selection-hint" id="selection-hint" aria-live="polite">Select your check-in date</p>
             <p class="booking-reassurance">This is a request only. You will receive the final quote before any payment is due.</p>
-            <div class="date-error" id="date-error"></div>
+            <div class="date-error" id="date-error" role="alert"></div>
 
             <div class="selected-dates">
               <div class="date-box">
@@ -405,7 +406,7 @@
                   </select>
                 </div>
               </div>
-              <div class="warning-message" id="guest-limit-warning">
+              <div class="warning-message" id="guest-limit-warning" role="alert">
                 <span>Maximum 4 guests total (adults + children)</span>
               </div>
               <div class="form-group">
@@ -555,10 +556,10 @@
 
   <!-- Footer -->
   <div id="site-footer"></div>
-  <script src="footer.js?v=20261222"></script>
+  <script src="footer.js?v=20261227ux"></script>
 
-  <script src="main.js?v=20261105ux"></script>
-  <script src="booking-engine/calendar.js"></script>
+  <script src="main.js?v=20261227ux"></script>
+  <script src="booking-engine/calendar.js?v=20261227ux"></script>
   <script>
     // Hook: popola mini-summary quando si passa allo step guests
     var _originalGoToStep = goToStep;

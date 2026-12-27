@@ -328,13 +328,17 @@ def main():
     if not docs:
         sys.exit("nessuna pagina convertita")
 
+    values = site_values(docs)
+    # chi legge una pagina sola (l'avviso della chiusura e il calendario nel Markdown non ci sono) sa subito se puo' prenotare
+    guide = f"- Booking rules and facts for agents: {BASE}/agentllm.md"
+    rules = "\n".join([guide, f"- Minimum stay: {values.get('min_nights', 5)} nights"] + ([values["winter"]] if "winter" in values else []))
     for d in docs:
         out = os.path.join(site, d["rel"] + ".md")
         os.makedirs(os.path.dirname(out), exist_ok=True)
-        open(out, "w", encoding="utf-8").write(d["text"])
+        open(out, "w", encoding="utf-8").write(d["text"].replace(guide, rules, 1))
 
     template = open(os.path.join(ROOT, "tools", "agentllm.template.md"), encoding="utf-8").read()
-    agent = fill(template, site_values(docs)).strip()
+    agent = fill(template, values).strip()
     summary = re.search(r"<!-- llms:start -->(.*?)<!-- llms:end -->", agent, re.S).group(1).strip()
     agent = re.sub(r"<!-- llms:(start|end) -->\n?", "", agent)
     open(os.path.join(site, "agentllm.md"), "w", encoding="utf-8").write(agent + "\n")

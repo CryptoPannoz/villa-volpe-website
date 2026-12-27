@@ -36,8 +36,8 @@
   <script>if(Date.now()>=Date.parse('2027-03-29T00:00:00+02:00'))document.documentElement.classList.remove('has-winter');</script>
   <link rel="preload" as="font" type="font/woff2" href="/fonts/inter-latin-var.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="/fonts/playfair-latin-var.woff2" crossorigin>
-  <link rel="stylesheet" href="../style.css?v=20261105ux">
-  <link rel="stylesheet" href="../booking-engine/styles.css?v=20261227co">
+  <link rel="stylesheet" href="../style.css?v=20261227ux">
+  <link rel="stylesheet" href="../booking-engine/styles.css?v=20261227ux">
   <style>
     /* ── Layout: single column, centrato ── */
     .booking-layout {
@@ -256,7 +256,7 @@
     <p class="page-header__desc">Prüfen Sie die Verfügbarkeit und buchen Sie direkt — sparen Sie 15 % gegenüber Airbnb.</p>
     <div class="booking-trust-strip" aria-label="Vertrauenssignale für Gäste">
       <span>Über 690 zufriedene Gäste</span>
-      <span>4,91 Bewertung auf Airbnb</span>
+      <span>4,92 Bewertung auf Airbnb</span>
       <span>Bestätigung innerhalb von 24 Stunden</span>
     </div>
   </header>
@@ -323,7 +323,7 @@
                 <button class="nav-btn" id="prev-month" aria-label="Vorheriger Monat">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
                 </button>
-                <h3 id="current-month"></h3>
+                <h3 id="current-month" aria-live="polite"></h3>
                 <button class="nav-btn" id="next-month" aria-label="Nächster Monat">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
                 </button>
@@ -341,7 +341,7 @@
             </div>
 
             <p class="selection-hint" id="selection-hint" aria-live="polite">Wählen Sie Ihr Anreisedatum</p>
-            <div class="date-error" id="date-error"></div>
+            <div class="date-error" id="date-error" role="alert"></div>
 
             <div class="selected-dates">
               <div class="date-box">
@@ -405,7 +405,7 @@
                   </select>
                 </div>
               </div>
-              <div class="warning-message" id="guest-limit-warning">
+              <div class="warning-message" id="guest-limit-warning" role="alert">
                 <span>Maximal 4 Gäste insgesamt (Erwachsene + Kinder)</span>
               </div>
               <div class="form-group">
@@ -442,6 +442,7 @@
               <div class="summary-row"><span>Dauer</span><strong id="summary-nights"></strong></div>
               <div class="summary-row"><span>Gäste</span><strong id="summary-guests"></strong></div>
               <div class="summary-row"><span>Haustiere</span><strong id="summary-pets"></strong></div>
+              <div class="summary-row summary-row--note"><span>Angebot</span><strong id="summary-pricing-note">Endgültig, vor der Anzahlung</strong></div>
             </div>
             <div class="policy-section">
               <h3>Zahlung</h3>
@@ -510,9 +511,9 @@
             <div class="booking-highlight">
               <div class="booking-highlight__title">Über Airbnb</div>
               <p style="font-size:0.95rem;color:var(--color-text-light);line-height:1.7;">
-                Zahlen Sie lieber Plattformgebühren, als einem freundlichen italienischen Gastgeber zu vertrauen?
-                Verstehen wir — <a href="https://airbnb.com/rooms/16759665" target="_blank" rel="noopener" style="color:var(--color-accent-text);font-weight:600;">buchen Sie auf Airbnb</a>.
-                Beachten Sie nur, dass Sie 15 % mehr für dieselbe Villa, denselben See und dieselben Gastgeber zahlen.
+                Bevorzugen Sie die Unterstützung der Plattform Airbnb? Sie können
+                <a href="https://airbnb.com/rooms/16759665" target="_blank" rel="noopener" style="color:var(--color-accent-text);font-weight:600;">auch über Airbnb buchen</a>.
+                Bei der Direktbuchung sparen Sie einfach 15 %, für dieselbe Villa, denselben See und dieselben Gastgeber.
               </p>
             </div>
 
@@ -554,10 +555,10 @@
 
   <!-- Footer -->
   <div id="site-footer"></div>
-  <script src="../footer.js?v=20261222"></script>
+  <script src="../footer.js?v=20261227ux"></script>
 
-  <script src="../main.js?v=20261105ux"></script>
-  <script src="../booking-engine/calendar.js"></script>
+  <script src="../main.js?v=20261227ux"></script>
+  <script src="../booking-engine/calendar.js?v=20261227ux"></script>
   <script>
     // Hook: popola mini-summary quando si passa allo step guests
     var _originalGoToStep = goToStep;

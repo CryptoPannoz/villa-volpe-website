@@ -37,7 +37,7 @@
   <script>if(Date.now()>=Date.parse('2027-03-29T00:00:00+02:00'))document.documentElement.classList.remove('has-winter');</script>
   <link rel="preload" as="font" type="font/woff2" href="/fonts/inter-latin-var.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="/fonts/playfair-latin-var.woff2" crossorigin>
-  <link rel="stylesheet" href="../../style.css?v=20261105ux">
+  <link rel="stylesheet" href="../../style.css?v=20261227ux">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -265,7 +265,7 @@
 
     <h2>How to Get There from Villa Volpe</h2>
 
-    <p>The waterfall is accessible by a scenic hike from Orta San Giulio. From Villa Volpe, you can reach the trailhead in about 10 minutes by car, or combine it with a longer walk along the lake shore. The trail follows the Qualba stream uphill through mixed woodland &mdash; mostly beech and chestnut &mdash; and the walk to the waterfall takes approximately 20&ndash;30 minutes at a relaxed pace.</p>
+    <p>The waterfall is accessible by a scenic hike from Orta San Giulio. From Villa Volpe, you can reach the trailhead in about half an hour by car, or combine it with a longer walk along the lake shore. The trail follows the Qualba stream uphill through mixed woodland &mdash; mostly beech and chestnut &mdash; and the walk to the waterfall takes approximately 20&ndash;30 minutes at a relaxed pace.</p>
 
     <p>The path is well-established but not heavily maintained, so proper footwear is recommended. The terrain is rocky in places, especially near the waterfall itself. For the full route, including a kayak approach from the lake, check the <a href="https://it.wikiloc.com/percorsi-kayac/orta-san-giulio-cascate-delloira-orta-san-giulio-54729087" target="_blank" rel="noopener" style="color:var(--color-accent-text);">Wikiloc trail map</a>.</p>
 
@@ -315,14 +315,16 @@
 
   <!-- Footer -->
 <div id="site-footer"></div>
-<script src="../../footer.js?v=20261222"></script>
+<script src="../../footer.js?v=20261227ux"></script>
 
-  <script src="../../main.js?v=20261105ux"></script>
+  <script src="../../main.js?v=20261227ux"></script>
   <!-- Play inline videos only while in view (lightweight, mobile-friendly) -->
   <script>
   (function(){
     var vids = document.querySelectorAll('video[data-inview]');
-    if(!vids.length) return;
+    var net = navigator.connection || {};
+    /* niente video con «riduci movimento», Risparmio dati o 2G: resta la foto, come nelle testate (main.js) */
+    if(!vids.length || matchMedia('(prefers-reduced-motion: reduce)').matches || net.saveData || /(^|-)2g$/.test(net.effectiveType || '')) return;
     function load(v){
       if(v.dataset.loaded) return;
       v.dataset.loaded = '1';

@@ -466,7 +466,10 @@ p {
 
 @keyframes season-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 
-@media (max-width: 900px) {
+@media (max-width: 1100px) {
+  .has-winter .season-card--hero { width: 36vw; }   /* in francese toccava il secondo bottone */
+}
+@media (max-width: 1023px) {
   .has-winter .season-card--hero { position: static; width: auto; max-width: 420px; margin-bottom: 1.5rem; }
 }
 @media (max-width: 600px) {
@@ -516,7 +519,7 @@ p {
 .home-ttd__fan:hover .home-ttd__card:nth-child(5), .home-ttd__fan:focus-visible .home-ttd__card:nth-child(5) { --r: 0deg; --y: -2%; }
 @media (max-width: 900px) {
   .home-ttd__inner { grid-template-columns: 1fr; gap: var(--space-md); }
-  .home-ttd__fan { height: 300px; order: -1; }
+  .home-ttd__fan { height: 320px; order: -1; width: 100%; max-width: 520px; margin-inline: auto; }
 }
 @media (prefers-reduced-motion: reduce) { .home-ttd__card { transition: none; } }
 @media (max-width: 520px) { .home-ttd__fan { height: 250px; } }
@@ -670,6 +673,11 @@ p {
   transition: all var(--duration) var(--ease);
 }
 
+@media (min-width: 769px) and (max-width: 1023px) {
+  .nav__links { gap: 1.6rem; }
+  .nav__cta { padding-inline: 1rem; }
+}
+
 .nav__cta:hover {
   background: var(--color-accent-fill);
   color: var(--color-white);
@@ -679,21 +687,20 @@ p {
 .nav__lang {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.1rem;
 }
 
 .nav__lang-link {
   font-size: 0.78rem;
   font-weight: 600;
   letter-spacing: 0.06em;
-  padding-block: 0.3rem;
+  padding: 0.3rem;
   color: var(--color-text-muted);
   transition: color var(--duration) var(--ease);
 }
 
 .nav__lang-link + .nav__lang-link {
   border-left: 1px solid var(--color-border);
-  padding-left: 0.4rem;
 }
 
 .nav__lang-link:hover {
@@ -879,9 +886,13 @@ p {
 }
 
 /* ---------- Hero: autoplay video ---------- */
+/* Altezza minima, non fissa (27/12/2026): con `height: 100vh` e il contenuto in
+   basso, sugli schermi bassi (iPhone con le barre di Safari, telefono di
+   traverso) la card della chiusura finiva sotto il menu. Il padding in alto
+   tiene libero il menu e non cambia nulla dove lo spazio basta. */
 .hero--video {
-  height: 100vh;
-  min-height: 600px;
+  min-height: max(600px, 100vh);
+  padding-top: calc(var(--nav-height) + var(--promo-h) + 1rem);
 }
 .hero--video .hero__video {
   object-position: center center;
@@ -1393,11 +1404,14 @@ p {
 .faq-item__answer {
   max-height: 0;
   overflow: hidden;
-  transition: max-height var(--duration) var(--ease);
+  visibility: hidden;   /* chiusa: i link dentro non si raggiungono col Tab */
+  transition: max-height var(--duration) var(--ease), visibility 0s var(--duration);
 }
 
 .faq-item--open .faq-item__answer {
-  max-height: 500px;
+  max-height: 900px;
+  visibility: visible;
+  transition: max-height var(--duration) var(--ease), visibility 0s;
 }
 
 .faq-item__answer-inner {
@@ -1435,7 +1449,7 @@ p {
 .footer__desc {
   font-size: 0.95rem;
   line-height: 1.7;
-  opacity: 0.7;
+  color: inherit;   /* il grigio di <p> sul fondo scuro dava 2,3:1 */
   max-width: 350px;
 }
 
@@ -1475,13 +1489,17 @@ p {
   justify-content: space-between;
   align-items: center;
   font-size: 0.8rem;
-  opacity: 0.5;
+  opacity: 0.8;
 }
 
 .footer__legal {
   display: flex;
-  gap: var(--space-md);
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 var(--space-md);
+  line-height: 2;
 }
+.footer__legal a { display: inline-block; text-decoration: underline; text-underline-offset: 3px; }
 
 .footer__social {
   display: flex;
@@ -1670,6 +1688,11 @@ p {
     grid-row: auto;
     grid-column: 1 / -1;
   }
+  /* foto grande + tre piccole: la terza prende tutta la riga invece di lasciare un vuoto */
+  .mosaic > .mosaic__thumb:last-child:nth-child(even) {
+    grid-column: 1 / -1;
+    aspect-ratio: 3/2;
+  }
   .mosaic__bottom {
     grid-template-columns: 1fr;
   }
@@ -1797,15 +1820,26 @@ p {
   background: var(--color-bg);
   flex-direction: column;
   align-items: center;
+  /* 27/12/2026: su schermi bassi le prime voci finivano sotto la barra in alto e
+     il menu non scorreva. `safe` riparte dall'alto quando le voci non ci stanno. */
   justify-content: center;
-  gap: var(--space-lg);
+  justify-content: safe center;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: calc(var(--nav-height) + var(--promo-h) + 1rem) 0 1.5rem;
+  gap: clamp(1.25rem, 4.5vh, 3rem);
+  gap: clamp(1.25rem, 4.5dvh, 3rem);
   opacity: 0;
+  visibility: hidden;   /* chiuso: i suoi link non prendono il focus da tastiera */
   pointer-events: none;
-  transition: opacity var(--duration) var(--ease);
+  transition: opacity var(--duration) var(--ease), visibility var(--duration);
 }
+
+.mobile-menu > * { flex-shrink: 0; }
 
 .mobile-menu--open {
   opacity: 1;
+  visibility: visible;
   pointer-events: all;
 }
 
@@ -1832,10 +1866,6 @@ p {
 
 /* ---------- Responsive ---------- */
 @media (max-width: 1024px) {
-  .features {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
   .stats {
     grid-template-columns: repeat(2, 1fr);
     gap: var(--space-lg);
@@ -1908,9 +1938,9 @@ p {
   }
 
   .hero--video {
-    min-height: 680px;
+    min-height: max(680px, 100vh);
     align-items: center;
-    padding-top: calc(var(--nav-height) + var(--promo-h));
+    padding-top: calc(var(--nav-height) + var(--promo-h) + 1rem);
     padding-bottom: var(--space-lg);
   }
 
@@ -2523,7 +2553,7 @@ html:has(.nav:not(.nav--hidden)) .ttd-filters { top: calc(var(--promo-h) + var(-
 }
 
 /* Postcards on the table (article[data-postcard]): white border and the fox stamp */
-.ttd-bc--postcard { padding: 6px; border-radius: 2px; }
+.ttd-bc.ttd-bc--postcard { padding: 6px; border-radius: 2px; }
 .ttd-bc--postcard img { aspect-ratio: 16 / 10; object-fit: cover; border-radius: 0; }
 .ttd-bc--postcard::before {
   content: "🦊";
@@ -2543,7 +2573,7 @@ html:has(.nav:not(.nav--hidden)) .ttd-filters { top: calc(var(--promo-h) + var(-
 .ttd-fan__card--postcard img { aspect-ratio: 16 / 10; object-fit: cover; border-radius: 0; }
 
 /* …and on the table, a photo print with its ribbon */
-.ttd-bc--top { padding: 8px 8px 30px; border-radius: 3px; }
+.ttd-bc.ttd-bc--top { padding: 8px 8px 30px; border-radius: 3px; }
 .ttd-bc--top img { border-radius: 1px; aspect-ratio: 16 / 10; object-fit: cover; }
 .ttd-bc--top::after {
   content: attr(data-label);
@@ -2560,7 +2590,8 @@ html:has(.nav:not(.nav--hidden)) .ttd-filters { top: calc(var(--promo-h) + var(-
 .ttd-card:hover .ttd-card__img--card { transform: rotate(0) scale(1.03); }
 
 /* ---------- Things to do hero: one line, and the real cards peeking out of the drawer ---------- */
-.page-header--cinema.ttd-hero { min-height: min(92vh, 820px); justify-content: flex-end; padding-bottom: clamp(150px, 14vw, 200px); }
+/* clip, non hidden: col Tab sui biglietti il browser faceva scorrere la testata dentro se stessa */
+.page-header--cinema.ttd-hero { overflow: clip; min-height: min(92vh, 820px); justify-content: flex-end; padding-bottom: clamp(150px, 14vw, 200px); }
 .ttd-hero__kicker {
   margin: 0 0 1.1rem;
   font: 600 0.78rem/1.4 'Inter', sans-serif;
@@ -2697,7 +2728,7 @@ html:has(.nav:not(.nav--hidden)) .ttd-filters { top: calc(var(--promo-h) + var(-
 .ttd-tab:hover, .ttd-drawer__shuffle:hover { border-color: #D9C3A0; color: #fff; }
 .ttd-tab.is-active { background: #F4ECDF; border-color: #F4ECDF; color: #2B221C; }
 .ttd-drawer__shuffle { border-style: dashed; }
-.ttd-drawer__hint { margin: var(--space-sm) 0 0; text-align: center; font-size: 0.8rem; color: rgba(244, 236, 223, 0.55); }
+.ttd-drawer__hint { margin: var(--space-sm) auto 0; text-align: center; font-size: 0.8rem; color: rgba(244, 236, 223, 0.55); }
 .ttd-drawer__hint .only-touch { display: none; }
 
 .ttd-table { position: relative; height: 640px; max-width: 1180px; margin: 0 auto; }
@@ -2763,6 +2794,11 @@ html:has(.nav:not(.nav--hidden)) .ttd-filters { top: calc(var(--promo-h) + var(-
   .ttd-drawer__hint .only-touch { display: inline; }
   .ttd-drawer__shuffle { display: none; }
 }
+
+/* Il cassetto lo riempie js/ttd-drawer.js: lo spazio c'e' gia' prima, o la lista sotto saltava giu' */
+.ttd-drawer { min-height: 1390px; }
+@media (min-width: 768px) { .ttd-drawer { min-height: 1200px; } }
+@media (min-width: 1280px) { .ttd-drawer { min-height: 1500px; } }
 
 /* The card turned over */
 .ttd-dlg {
@@ -2841,12 +2877,17 @@ html:has(.nav:not(.nav--hidden)) .ttd-filters { top: calc(var(--promo-h) + var(-
 }
 .ttd-dlg__arrow { width: 2.6rem; height: 2.6rem; font-size: 1.5rem; line-height: 1; }
 .ttd-dlg__turn { padding: 0.65rem 1.1rem; font: 500 0.82rem/1 'Inter', sans-serif; }
+/* Schermi bassi (telefono piccolo o in orizzontale): la × stava fuori e il testo lungo non scorreva */
+@media (max-height: 660px) {
+  .ttd-dlg__close { top: 0.4rem; right: 0.4rem; z-index: 2; background: rgba(24, 18, 14, 0.62); }
+  .ttd-flip__back { min-height: min(300px, calc(100dvh - 6rem)); max-height: calc(100dvh - 6rem); overflow-y: auto; overscroll-behavior: contain; padding-right: 3.4rem; }
+}
 @media (prefers-reduced-motion: reduce) {
   .ttd-flip, .ttd-bc { transition: none; }
 }
 
 .ttd-card__contact { margin: 0.5rem 0 0; font-size: 0.82rem; color: var(--color-text-muted); }
-.ttd-card__contact a { color: inherit; }
+.ttd-card__contact a { display: inline-block; padding-block: 0.3rem; color: var(--color-accent-text); text-decoration: underline; text-underline-offset: 0.2em; }
 .ttd-card__cat {
   display: inline-flex;
   align-items: center;
@@ -3070,6 +3111,9 @@ html:has(.nav:not(.nav--hidden)) .ttd-filters { top: calc(var(--promo-h) + var(-
   display: block;
 }
 .vv-cinema__media video { opacity: 0; transition: opacity 1.2s var(--ease-out-expo); }
+/* Testate: il video e' 2px piu' piccolo del poster identico che ha sotto. A pari misura Chrome contava il video come
+   immagine principale (LCP), che arriva dopo: 5,2 s invece di 2 s su telefono. */
+.page-header--cinema .vv-cinema__media video { inset: 1px; width: calc(100% - 2px); height: calc(100% - 2px); }
 .vv-cinema__media video.is-playing { opacity: 1; }
 .vv-cinema::after {
   content: '';
@@ -3086,7 +3130,14 @@ html:has(.nav:not(.nav--hidden)) .ttd-filters { top: calc(var(--promo-h) + var(-
   margin: 0 auto;
   padding: var(--space-2xl) var(--space-md) var(--space-xl);
 }
-.vv-cinema .label { color: rgba(255, 255, 255, .78); }
+/* Etichette da 12px sulla foto: col cielo chiaro dietro erano a 1,6:1. L'ombra scurisce solo intorno alle lettere. */
+.vv-cinema .label,
+.page-header--cinema .page-header__label,
+.cta-banner--cinema p {
+  color: var(--color-white);
+  text-shadow: 0 0 3px rgba(10, 16, 22, .75), 0 0 14px rgba(10, 16, 22, .7), 0 0 30px rgba(10, 16, 22, .55);
+}
+.vv-cinema .label { text-shadow: 0 0 2px rgba(10, 16, 22, .85), 0 0 5px rgba(10, 16, 22, .8), 0 0 12px rgba(10, 16, 22, .8), 0 0 28px rgba(10, 16, 22, .7); }
 .vv-cinema__title {
   font-family: var(--font-display);
   font-weight: 400;
@@ -3317,6 +3368,22 @@ html.no-io .vv-cinema .label { opacity: 1; transform: none; }
   padding: 0 var(--space-md);
 }
 
+.vv-viewer__close {
+  position: absolute;
+  top: max(.75rem, env(safe-area-inset-top));
+  right: .75rem;
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(14, 18, 22, .6);
+  color: #fff;
+  cursor: pointer;
+}
+.vv-viewer__close:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+
 /* ---------- Galleria della home a "bento" ---------- */
 .gallery--bento {
   grid-template-columns: repeat(4, 1fr);
@@ -3334,6 +3401,7 @@ html.no-io .vv-cinema .label { opacity: 1; transform: none; }
   .gallery--bento { grid-template-columns: repeat(2, 1fr); grid-auto-rows: 42vw; gap: 6px; grid-auto-flow: dense; }
   .gallery--bento .gallery__item--big { grid-column: span 2; grid-row: span 1; }
   .gallery--bento .gallery__item--tall { grid-row: span 1; }
+  .gallery--bento .gallery__item:last-child { grid-column: span 2; }   /* dieci foto: la decima restava accanto a un vuoto */
 }
 
 /* ---------- Testata del blog con loop video ---------- */
@@ -3350,7 +3418,6 @@ html.no-io .vv-cinema .label { opacity: 1; transform: none; }
 }
 .page-header--cinema .page-header__title { color: var(--color-white); font-size: clamp(2.8rem, 7vw, 5.6rem); }
 .page-header--cinema .page-header__desc { color: rgba(255, 255, 255, .85); }
-.page-header--cinema .page-header__label { color: rgba(255, 255, 255, .8); }
 .page-header--cinema::after {
   content: '';
   position: absolute;
@@ -3526,6 +3593,7 @@ html.no-io .vv-cinema .label { opacity: 1; transform: none; }
 }
 .vv-plan__num::after {
   content: ""; position: absolute; inset: -5px; border-radius: 50%; border: 2px solid var(--color-accent);
+  pointer-events: none;   /* l'alone cresce fino al punto vicino e ne rubava il tocco */
   opacity: 0; animation: vv-plan-pulse 2.6s ease-out infinite;
 }
 .vv-plan__pin:hover .vv-plan__num, .vv-plan__pin[aria-pressed="true"] .vv-plan__num { transform: scale(1.12); background: var(--color-black); }
@@ -3543,12 +3611,14 @@ html.no-io .vv-cinema .label { opacity: 1; transform: none; }
 .vv-plan__strip { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
 .vv-plan__strip::-webkit-scrollbar { display: none; }
 .vv-plan__strip .vv-plan__photo { flex: 0 0 100%; scroll-snap-align: start; }
-.vv-plan__dots { position: absolute; left: 0; right: 0; bottom: 10px; display: flex; justify-content: center; gap: 7px; }
-.vv-plan__dot {
-  width: 9px; height: 9px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+.vv-plan__dots { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; }
+/* puntino di 9px dentro un'area da toccare di 28 */
+.vv-plan__dot { width: 28px; height: 28px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
+.vv-plan__dot::before {
+  content: ""; width: 9px; height: 9px; border-radius: 50%;
   background: rgba(255, 255, 255, 0.55); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
 }
-.vv-plan__dot[aria-current="true"] { background: #fff; }
+.vv-plan__dot[aria-current="true"]::before { background: #fff; }
 .vv-plan__body { padding: 1.4rem 1.4rem 1.25rem; }
 .vv-plan__head { display: flex; align-items: center; gap: 0.75rem; }
 .vv-plan__badge {
@@ -3556,7 +3626,7 @@ html.no-io .vv-cinema .label { opacity: 1; transform: none; }
   font: 600 13px/28px var(--font-body); text-align: center;
 }
 .vv-plan__title { flex: 1; margin: 0; font-family: var(--font-display); font-size: 1.55rem; line-height: 1.2; }
-.vv-plan__close { flex: none; border: 0; background: none; font-size: 1.6rem; line-height: 1; color: var(--color-text-muted); cursor: pointer; padding: 0 0.25rem; }
+.vv-plan__close { flex: none; border: 0; background: none; font-size: 1.6rem; line-height: 1; color: var(--color-text-muted); cursor: pointer; width: 44px; height: 44px; margin: -10px -12px -10px 0; padding: 0; }
 .vv-plan__text { margin: 0.75rem 0 0; color: var(--color-text-light); line-height: 1.65; }
 .vv-plan__hint { margin: 0.9rem 0 0; font-size: 0.85rem; color: var(--color-accent-text); }
 .vv-plan__nav { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 1.1rem; }
@@ -3617,7 +3687,7 @@ html.no-io .vv-cinema .label { opacity: 1; transform: none; }
 .nav__sub a:hover, .nav__sub a:focus-visible { color: var(--color-black); background: rgba(139, 115, 85, 0.08); }
 .nav__sub a[aria-current="page"] { color: var(--color-accent-text); }
 
-.mobile-menu__sub { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 0.6rem; margin: -1.9rem 0 -0.6rem; padding: 0 1rem; }
+.mobile-menu__sub { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 0.6rem; margin: calc(-1 * clamp(0.6rem, 2.6vh, 1.9rem)) 0 -0.6rem; padding: 0 1rem; }
 .mobile-menu .mobile-menu__sub a {
   display: inline-block; padding: 0.75rem 0.5rem;   /* 44px di altezza al tocco */
   font-family: var(--font-body); font-size: 0.82rem; font-weight: 500;
@@ -3670,9 +3740,9 @@ body:has(.booking-widget) .season-card:not(.season-card--hero) { display: none; 
 /* Chiusura invernale — su telefono la card era alta 132px (16% dello schermo)
    su ogni pagina: diventa una barra bassa di due righe attaccata al fondo.
    Desktop e card della home invariati. */
-@media (max-width: 600px) {
+@media (max-width: 600px), (max-height: 480px) {
   .has-winter .season-card:not(.season-card--hero) {
-    left: 0; right: 0; bottom: 0; width: auto;
+    left: 0; right: 0; bottom: 0; width: auto; max-width: none;
     align-items: center;
     gap: 0.7rem;
     padding: 0.6rem 3rem calc(0.65rem + env(safe-area-inset-bottom, 0px)) 1rem;
@@ -3949,3 +4019,6 @@ body:has(.booking-widget) .season-card:not(.season-card--hero) { display: none; 
   font-size: .85rem;
   color: var(--color-text-muted);
 }
+
+/* Tabelle degli articoli: in tedesco le parole lunghe spingevano l'ultima colonna fuori dal telefono */
+.post-content th, .post-content td { -webkit-hyphens: auto; hyphens: auto; }

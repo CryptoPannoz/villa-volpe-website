@@ -255,6 +255,10 @@ h3 {
 }
 
 .nav-btn:hover { background-color: var(--bg-light); }
+.nav-btn:disabled { opacity: 0.3; cursor: default; background: none; }
+
+/* Titolo del passo: riceve il focus a ogni cambio, per la tastiera e il lettore di schermo */
+.step h2:focus { outline: none; }
 
 .calendar-grid {
   display: grid;
@@ -324,6 +328,13 @@ h3 {
   opacity: 0.4;
 }
 
+/* ── Non prenotabile (calendario non letto, oltre 12 mesi, buco sotto il minimo): spento, ma non «occupato» ── */
+.calendar-day.closed {
+  color: var(--text-light);
+  cursor: default;
+  opacity: 0.55;
+}
+
 .calendar-day:focus-visible,
 .gap-chip:focus-visible {
   outline: 2px solid var(--accent-color);
@@ -354,7 +365,7 @@ h3 {
 /* ── Range tra check-in e check-out ── */
 .calendar-day.in-range {
   background-color: var(--primary-light);
-  color: var(--accent-color);
+  color: var(--accent-text);
   border-radius: 2px;
 }
 
@@ -404,6 +415,7 @@ h3 {
   font-size: 13px;
   color: var(--text-secondary);
   padding: var(--spacing-sm) 0;
+  margin-inline: auto;
   min-height: 20px;
 }
 
@@ -427,7 +439,7 @@ h3 {
   color: var(--accent-text);
   font-size: 13px;
   font-weight: 600;
-  margin: 0 0 var(--spacing-md);
+  margin: 0 auto var(--spacing-md);
 }
 
 /* ── Selected Dates Display ────────────────────────────── */
@@ -527,7 +539,6 @@ h3 {
 .gap-nights {
   font-size: 12px;
   color: var(--available-text);
-  opacity: 0.8;
 }
 
 /* ---------- Offerta ottobre 2026 ---------- */
@@ -687,6 +698,8 @@ h3 {
   background-color: var(--bg-white);
 }
 
+.form-group select { min-height: 46px; }   /* Safari da computer li faceva alti 25px */
+
 .form-group input::placeholder,
 .form-group textarea::placeholder {
   color: var(--text-light);
@@ -804,6 +817,7 @@ textarea { resize: vertical; min-height: 80px; }
 
 .summary-row {
   display: flex;
+  gap: 1rem;
   justify-content: space-between;
   align-items: center;
   padding: 10px 0;
@@ -812,7 +826,7 @@ textarea { resize: vertical; min-height: 80px; }
 
 .summary-row:last-child { border-bottom: none; }
 .summary-row span { color: var(--text-secondary); font-size: 14px; }
-.summary-row strong { color: var(--text-primary); font-size: 14px; }
+.summary-row strong { color: var(--text-primary); font-size: 14px; text-align: right; overflow-wrap: anywhere; }
 
 .summary-row--note strong {
   color: var(--accent-text);
@@ -971,12 +985,11 @@ textarea { resize: vertical; min-height: 80px; }
    Il prezzo a notte sotto il numero del giorno; nel riepilogo prezzo e
    acconto. Senza prezzi (v5 non risponde) nessuna di queste classi compare. */
 .calendar-day.has-price { flex-direction: column; gap: 1px; line-height: 1.1; }
-.calendar-day .day-price { font-size: 10px; font-weight: 500; opacity: 0.75; letter-spacing: -0.2px; white-space: nowrap; }
-.calendar-day.selected .day-price { opacity: 0.9; }
+.calendar-day .day-price { font-size: 11px; font-weight: 500; letter-spacing: -0.2px; white-space: nowrap; }
 .legend-price { display: inline-flex; align-items: center; justify-content: center; width: 14px; height: 14px; font-size: 10px; font-weight: 700; color: var(--text-secondary); }
 .nights-price { margin-top: 2px; font-size: 13px; font-weight: 600; color: var(--text-primary); }
 .summary-row--price strong { text-align: right; }
 .summary-row--price small { display: block; font-size: 12px; font-weight: 400; color: var(--text-secondary); }
 @media (max-width: 480px) {
-  .calendar-day .day-price { font-size: 9px; letter-spacing: -0.3px; }
+  .calendar-day .day-price { font-size: 11px; letter-spacing: -0.4px; }
 }

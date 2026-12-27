@@ -36,8 +36,8 @@
   <script>if(Date.now()>=Date.parse('2027-03-29T00:00:00+02:00'))document.documentElement.classList.remove('has-winter');</script>
   <link rel="preload" as="font" type="font/woff2" href="/fonts/inter-latin-var.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="/fonts/playfair-latin-var.woff2" crossorigin>
-  <link rel="stylesheet" href="../style.css?v=20261105ux">
-  <link rel="stylesheet" href="../booking-engine/styles.css?v=20261227co">
+  <link rel="stylesheet" href="../style.css?v=20261227ux">
+  <link rel="stylesheet" href="../booking-engine/styles.css?v=20261227ux">
   <style>
     /* ── Layout: single column, centrato ── */
     .booking-layout {
@@ -256,7 +256,7 @@
     <p class="page-header__desc">Verifica la disponibilità e prenota in diretta — risparmi il 15% rispetto ad Airbnb.</p>
     <div class="booking-trust-strip" aria-label="Garanzie per gli ospiti">
       <span>Oltre 690 ospiti felici</span>
-      <span>Valutazione 4,91 su Airbnb</span>
+      <span>Valutazione 4,92 su Airbnb</span>
       <span>Conferma entro 24 ore</span>
     </div>
   </header>
@@ -323,7 +323,7 @@
                 <button class="nav-btn" id="prev-month" aria-label="Mese precedente">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
                 </button>
-                <h3 id="current-month"></h3>
+                <h3 id="current-month" aria-live="polite"></h3>
                 <button class="nav-btn" id="next-month" aria-label="Mese successivo">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
                 </button>
@@ -342,7 +342,7 @@
 
             <p class="selection-hint" id="selection-hint" aria-live="polite">Seleziona la data di check-in</p>
             <p class="booking-reassurance">È solo una richiesta: riceverai il preventivo definitivo prima di qualsiasi pagamento.</p>
-            <div class="date-error" id="date-error"></div>
+            <div class="date-error" id="date-error" role="alert"></div>
 
             <div class="selected-dates">
               <div class="date-box">
@@ -406,7 +406,7 @@
                   </select>
                 </div>
               </div>
-              <div class="warning-message" id="guest-limit-warning">
+              <div class="warning-message" id="guest-limit-warning" role="alert">
                 <span>Massimo 4 ospiti in totale (adulti + bambini)</span>
               </div>
               <div class="form-group">
@@ -443,7 +443,7 @@
               <div class="summary-row"><span>Durata</span><strong id="summary-nights"></strong></div>
               <div class="summary-row"><span>Ospiti</span><strong id="summary-guests"></strong></div>
               <div class="summary-row"><span>Animali</span><strong id="summary-pets"></strong></div>
-              <div class="summary-row summary-row--note"><span>Prezzo</span><strong id="summary-pricing-note">Preventivo definitivo prima dell'acconto</strong></div>
+              <div class="summary-row summary-row--note"><span>Preventivo</span><strong id="summary-pricing-note">Definitivo, prima dell'acconto</strong></div>
             </div>
             <div class="policy-section">
               <h3>Pagamento</h3>
@@ -556,10 +556,10 @@
 
   <!-- Footer -->
   <div id="site-footer"></div>
-  <script src="../footer.js?v=20261222"></script>
+  <script src="../footer.js?v=20261227ux"></script>
 
-  <script src="../main.js?v=20261105ux"></script>
-  <script src="../booking-engine/calendar.js"></script>
+  <script src="../main.js?v=20261227ux"></script>
+  <script src="../booking-engine/calendar.js?v=20261227ux"></script>
   <script>
     // Hook: popola mini-summary quando si passa allo step guests
     var _originalGoToStep = goToStep;

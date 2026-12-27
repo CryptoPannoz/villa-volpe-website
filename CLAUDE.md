@@ -39,7 +39,7 @@ Sito di villa-volpe.com.
   - Le richieste arrivano con l'offerta in testa a `specialRequests` (più i campi `promo`/`promoPrice`): così finisce nella mail e nella colonna NOTE del foglio **senza ridistribuire l'Apps Script**, che ignorerebbe campi nuovi.
 - **Chiusura invernale 2026/27** (dal 01/11/2026, voluta da Alberto): la villa è chiusa fino al **28/03/2027** e riapre ufficialmente il **29/03/2027**; d'inverno solo richieste su misura e soggiorni di medio termine via email. Si spegne tutto da solo il 29/03/2027, in tre posti:
   - *Card della chiusura* (dal 05/11/2026, prima era la fascia `.promo-bar` in cima, che Alberto trovava brutta e poco chiara) — `<aside class="season-card">` in tutte le pagine col menu, 4 lingue: nelle 4 home sta dentro `.hero__content` (`season-card--hero`, vetro scuro a destra dei bottoni su computer, sopra il titolo su telefono), nelle altre pagine compare in basso a sinistra dopo 1,2 s e si chiude con la × (`main.js` ricorda la chiusura in localStorage `vv-winter-2027-closed`). Si vede solo con la classe `has-winter` sull'`<html>`, che lo snippet inline nel `<head>` toglie dal 29/03/2027: alla riapertura sparisce da sola. Link: «See the calendar» (book.html della lingua) e l'articolo EN sul medio termine. La `.promo-bar` resta solo per `has-promo`. Script che ha fatto il cambio: `site_migrate.py` nello scratchpad della sessione (vale anche per i pacchetti in `scheduled-posts`).
-  - *Menu a tre voci* (05/11/2026, Alberto: «non voglio così tanta roba lì dentro»): Home · Discover · Lake Orta (IT Scopri / Lago d'Orta, DE Entdecken / Ortasee, FR Découvrir / Lac d'Orta). Discover apre una tendina con la villa (discover.html), la storia e le FAQ; Lake Orta con Things to do (la voce stessa porta lì) e il Blog. Tendine `.nav__group` > `.nav__sub`, solo CSS (hover e focus-within, in fondo a `style.css`); voce del gruppo attiva con `nav__link--active`, la pagina aperta con `aria-current`. Nel menu del telefono ogni voce grande ha sotto una riga di voci piccole (`.mobile-menu__sub`, un `<p>` per non chiudere prima il `</div>` del menu). Il footer (`footer.js`) tiene tutte le pagine. Script del cambio: `site_menu.py` nello scratchpad della sessione. In home, subito dopo le tre card, la sezione `.home-ttd` con il ventaglio di biglietti e cartoline che porta a `things-to-do-lake-orta.html#drawer`. `style.css` e `main.js` hanno `?v=20261105ux` (audit UI), `footer.js` `?v=20261105` in tutte le pagine (max-age 600): cambiarlo quando cambia la card o il menu.
+  - *Menu a tre voci* (05/11/2026, Alberto: «non voglio così tanta roba lì dentro»): Home · Discover · Lake Orta (IT Scopri / Lago d'Orta, DE Entdecken / Ortasee, FR Découvrir / Lac d'Orta). Discover apre una tendina con la villa (discover.html), la storia e le FAQ; Lake Orta con Things to do (la voce stessa porta lì) e il Blog. Tendine `.nav__group` > `.nav__sub`, solo CSS (hover e focus-within, in fondo a `style.css`); voce del gruppo attiva con `nav__link--active`, la pagina aperta con `aria-current`. Nel menu del telefono ogni voce grande ha sotto una riga di voci piccole (`.mobile-menu__sub`, un `<p>` per non chiudere prima il `</div>` del menu). Il footer (`footer.js`) tiene tutte le pagine. Script del cambio: `site_menu.py` nello scratchpad della sessione. In home, subito dopo le tre card, la sezione `.home-ttd` con il ventaglio di biglietti e cartoline che porta a `things-to-do-lake-orta.html#drawer`. `style.css`, `main.js` e `footer.js` hanno un `?v=` uguale in tutte le pagine (max-age 600): cambiarlo quando cambia la card o il menu.
   - *Avviso sopra il calendario* — `.winter-note` nei 4 `book.html` (stili in `booking-engine/styles.css`), visibile solo con `has-winter`.
   - *Motore* — `WINTER.reopen` in `booking-engine/calendar.js`: `addWinterClosure()` blocca ogni notte prima del 29/03/2027, quindi il calendario si apre su marzo e i chip partono dal 29. Dopo quella data non blocca più nulla.
   - Gli articoli che v5 genera dal modello `christmas-new-year-lake-orta` si portano dietro fascia e snippet: fino al 29/03 è giusto, dopo restano nascosti. Per spegnere tutto prima: togliere `has-winter` dagli `<html>` e mettere `WINTER.reopen` a oggi.
@@ -130,6 +130,30 @@ Sito di villa-volpe.com.
   - *Media:* video d'apertura ricodificati (CRF 28: 4,4 MB su computer, 1,9 MB) + `hero-villa-2026-portrait.mp4` (9:16,
     1,5 MB) e poster verticale per i telefoni in verticale; foto della galleria e delle card del blog con varianti
     `-800/-1200.avif`; biglietti e cartoline del cassetto con `-360.webp`; pianta con `tools/plan-sizes.py`.
+- **Revisione UX, SEO e funzionamento** (27/12/2026, voluta da Alberto; l'aspetto del sito non è cambiato, le proposte grafiche
+  sono a parte). Regole nate da lì:
+  - *Prenotazione:* un giorno si può scegliere solo se il calendario Google è stato letto, entro 12 mesi (`bookingHorizon()`)
+    e dentro un periodo di almeno 5 notti; se Google non risponde i giorni restano spenti (`.closed`) e si vede l'email. Prima
+    erano tutti «liberi». Settimana dal lunedì in IT/DE/FR (`WEEK_START`). L'errore sulle date resta finché non si sceglie di
+    nuovo. A ogni passo il focus va sul titolo e lo scorrimento parte al fotogramma dopo (iPhone).
+  - *In locale* il calendario è quindi tutto spento: per provarlo serve una risposta finta di `googleapis.com/calendar`.
+  - *Contatori della home:* i numeri si scrivono nel formato della lingua (1,748 · 1.748 · 1&nbsp;748 · 4,92); `animateCounters()`
+    li rimette identici alla fine. Prima in italiano si leggeva «491» come voto Airbnb.
+  - *Voto Airbnb 4,92 e 690 ospiti:* stanno nei dati per Google di 42 pagine, nelle home e nei `book.html`. Si cambiano insieme.
+  - *Testi:* l'accesso al lago non è alla stessa quota (chi è in carrozzina viene aiutato a richiesta); dal 1° novembre al
+    28 marzo niente inviti a venire d'inverno senza dire che è solo su richiesta.
+  - *Menu del telefono:* scorre se lo schermo è basso, da chiuso è `visibility: hidden`, da aperto `#main` e footer sono
+    `inert`. Su iPad il primo tocco su «Scopri» o «Lago d'Orta» apre la tendina, il secondo va alla pagina.
+  - *Video:* mai con «riduci movimento», Risparmio dati o 2G, anche negli script `video[data-inview]` dentro le pagine. Nelle
+    testate il video è 2px più piccolo del poster: a pari misura Chrome lo contava come LCP (5,2 s invece di 2).
+  - *Things to do:* `.ttd-drawer` ha un'altezza minima già nel CSS perché la lista sotto non salti: se il cassetto cambia
+    altezza, aggiornarla. `VVMap.tapToMove()` (in `js/vv-map.js`) tiene ferma la mappa col dito, anche in home.
+  - *Instagram:* la sezione si inserisce solo se il footer non è ancora sullo schermo (`insertOffscreen`).
+  - *Lingue:* la guida completa è collegata nelle 4 lingue (hreflang) e l'articolo in neerlandese sta nel gruppo di
+    `beaches-lake-orta`; `tools/build-sitemap.py` accetta anche `nl`.
+  - `js/content-loader.js` non è più caricato: riscriveva home e Discover inglesi con i testi vecchi di `content/`.
+  - *Versioni:* dopo ogni modifica a `style.css`, `main.js`, `footer.js`, `js/*.js` o al motore, cambiare il `?v=` in tutte le
+    pagine (oggi `20261227ux` ovunque).
 - **Prezzi nel motore di prenotazione** (dal 10/11/2026, voluti da Alberto): li calcola Villa Volpe v5 (prezzi a
   giornata, pagina Prezzi di v5) e `booking-engine/calendar.js` li mostra soltanto: sotto ogni giorno libero
   (`GET https://villa-volpe-v5.vercel.app/api/public/prices`), accanto alle notti scelte e nel riepilogo con totale e
